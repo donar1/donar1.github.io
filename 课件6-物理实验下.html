@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物理实验（下）— 电磁弹射+悬浮 + 隔空取电+光固化</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#0a0a14;color:#e0e0e0;overflow:hidden}
+.slides{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(0.95);transition:opacity 0.5s,transform 0.5s;pointer-events:none;padding:60px}
+.slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.slide h1{font-size:2.8em;margin-bottom:20px;background:linear-gradient(135deg,#c084fc,#a78bfa,#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.slide h2{font-size:2em;margin-bottom:16px;color:#c084fc;text-align:center}
+.slide h3{font-size:1.4em;color:#a78bfa;margin-bottom:12px}
+.slide p{font-size:1.15em;line-height:1.8;max-width:900px;text-align:center;color:#cbd5e1}
+.slide ul{font-size:1.1em;line-height:2;max-width:850px;color:#cbd5e1}
+.slide li{margin-bottom:6px}
+.slide .highlight{color:#c084fc;font-weight:bold}
+.slide .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1000px;width:100%}
+.slide .card{background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);border-radius:16px;padding:28px;transition:transform 0.3s}
+.slide .card:hover{transform:translateY(-4px);border-color:rgba(168,85,247,0.5)}
+.slide .card h3{font-size:1.3em;margin-bottom:10px;color:#c084fc}
+.slide .card p,.slide .card ul{font-size:1em;text-align:left;color:#94a3b8}
+.slide .card .icon{font-size:2.2em;margin-bottom:10px}
+.slide .step-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;width:100%}
+.slide .step{background:rgba(168,85,247,0.06);border-left:3px solid #a855f7;border-radius:8px;padding:18px;text-align:center}
+.slide .step-num{font-size:2em;font-weight:bold;color:#c084fc;margin-bottom:8px}
+.slide .step p{font-size:0.95em;color:#94a3b8}
+.slide .warning-box{background:rgba(239,68,68,0.1);border:2px solid #ef4444;border-radius:12px;padding:20px 30px;max-width:800px;text-align:left;margin-top:20px}
+.slide .warning-box h3{color:#f87171;font-size:1.3em;margin-bottom:10px}
+.slide .warning-box li{color:#fca5a5;line-height:1.8}
+.slide .material-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:800px}
+.slide .material-tag{background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);border-radius:20px;padding:8px 20px;color:#c084fc;font-size:1em}
+.slide .big-num{font-size:5em;font-weight:900;background:linear-gradient(135deg,#c084fc,#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.slide .exp-box{background:rgba(0,0,0,0.3);border:1px dashed rgba(168,85,247,0.4);border-radius:12px;padding:20px;margin:10px 0;max-width:800px;width:100%}
+.slide .exp-box h3{color:#c084fc}
+.slide .exp-box p{text-align:left;color:#94a3b8;font-size:0.95em}
+.slide .info-box{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:16px 24px;max-width:800px;width:100%;margin-top:12px}
+.slide .info-box h3{color:#60a5fa;font-size:1.1em;margin-bottom:8px}
+.slide .info-box p{text-align:left;color:#94a3b8;font-size:0.95em}
+.page-indicator{position:fixed;bottom:20px;right:30px;color:#c084fc;font-size:0.9em;z-index:100;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:20px}
+.nav-hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#64748b;font-size:0.85em;z-index:100}
+.controls{position:fixed;top:15px;right:20px;z-index:100;display:flex;gap:8px}
+.controls button{background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);color:#c084fc;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
+.controls button:hover{background:rgba(168,85,247,0.3)}
+.bg-glow{position:fixed;top:50%;left:50%;width:600px;height:600px;background:radial-gradient(circle,rgba(168,85,247,0.08) 0%,transparent 70%);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<div class="controls">
+  <button onclick="exportPDF()">导出PDF</button>
+  <button onclick="toggleFullscreen()">全屏</button>
+</div>
+
+<div class="slides" id="slides">
+
+<!-- 1. 封面 -->
+<div class="slide active">
+  <div class="big-num" style="font-size:4em;margin-bottom:10px">🚀🧲</div>
+  <h1>物理实验（下）</h1>
+  <p style="font-size:1.5em;color:#c084fc;margin-top:10px">电磁弹射+悬浮 + 隔空取电+光固化</p>
+  <p style="color:#64748b;margin-top:20px">少儿机器人工程启蒙 · 模块三 · 第23-24周</p>
+</div>
+
+<!-- 2. 课程目标 -->
+<div class="slide">
+  <h2>这两周的超酷实验！</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">🚢</div>
+      <h3>电磁弹射</h3>
+      <p>模仿福建舰航母！<br>电池+磁铁+铁球=高速弹射<br>理解电磁力转化为动能</p>
+    </div>
+    <div class="card">
+      <div class="icon">🚄</div>
+      <h3>磁悬浮列车</h3>
+      <p>让小车悬浮在空中轨道滑行！<br>磁力克服重力<br>体验未来交通</p>
+    </div>
+    <div class="card">
+      <div class="icon">📡</div>
+      <h3>隔空取电</h3>
+      <p>没有电线，LED被隔空点亮！<br>无线充电的秘密——电磁感应<br>特斯拉的伟大发现</p>
+    </div>
+    <div class="card">
+      <div class="icon">💎</div>
+      <h3>光固化创造</h3>
+      <p>UV光照一下，液体变固体！<br>DIY专属钥匙扣/饰品<br>体验3D打印黑科技</p>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 电磁弹射原理 -->
+<div class="slide">
+  <h2>电磁弹射：航母同款黑科技 🚢</h2>
+  <p>中国福建舰为什么厉害？——<span class="highlight">电磁弹射</span>取代了老式的蒸汽弹射</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>原理</h3>
+      <p>电能→磁能→动能。<br>通电线圈产生强大磁场，推动弹射滑块——把几十吨的飞机加速到起飞速度！</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>我们的迷你版</h3>
+      <p>用电池+钕铁硼磁铁+铁球/小钢珠，做一个桌面级电磁弹射轨道——<span class="highlight">原理完全相同</span>！</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 实验一：电磁弹射 -->
+<div class="slide">
+  <h2>实验一：桌面电磁弹射轨道 🔫</h2>
+  <p>用 <span class="highlight">电池+磁铁+铁球</span> 模拟航母弹射</p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>在PVC管上绕漆包线<br>做成电磁线圈</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>线圈一端放磁铁<br>另一端放铁球</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>接上电容+电池<br>瞬间放电！</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p>铁球被高速弹射出去！<br>像航母弹射飞机一样🚀</p>
+    </div>
+  </div>
+  <div class="exp-box" style="margin-top:20px">
+    <h3>🔍 发生了什么？</h3>
+    <p>电容瞬间释放大量电流→线圈产生极强磁场→磁场推动铁球（或磁铁）→铁球高速飞出！这就是 <span class="highlight">电能→磁能→动能</span> 的转化，和福建舰电磁弹射的原理一模一样，只是规模不同。</p>
+  </div>
+  <div class="material-list" style="margin-top:12px">
+    <span class="material-tag">AA电池</span>
+    <span class="material-tag">钕铁硼磁铁</span>
+    <span class="material-tag">铁球/钢珠</span>
+    <span class="material-tag">PVC管</span>
+    <span class="material-tag">漆包线</span>
+    <span class="material-tag">电容</span>
+  </div>
+</div>
+
+<!-- 5. 磁悬浮原理 -->
+<div class="slide">
+  <h2>磁悬浮：让列车"飞"起来 🚄</h2>
+  <p>上海磁悬浮列车时速430公里——<span class="highlight">没有轮子，完全悬浮！</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🧲</div>
+      <h3>怎么悬浮？</h3>
+      <p>轨道和列车底部的磁铁同极相对（N-N或S-S），强大的 <span class="highlight">排斥力</span> 把列车托起8-10毫米。</p>
+      <p style="color:#c084fc;margin-top:8px">同极排斥 → 克服重力 → 悬浮！</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>怎么前进？</h3>
+      <p>轨道两侧的电磁铁不断切换极性：前面吸引、后面排斥，列车被"推拉"着前进。</p>
+      <p style="color:#c084fc;margin-top:8px">比高铁还快，还几乎没有摩擦！</p>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 实验二：磁悬浮 -->
+<div class="slide">
+  <h2>实验二：DIY磁悬浮小车 🚄</h2>
+  <p>用磁悬浮套件搭建一辆<span class="highlight">悬浮穿行</span>的小车</p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>组装磁悬浮轨道<br>（磁铁按同极朝上排列）</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>小车底部装磁铁<br>（同极朝下）</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>把小车放在轨道上<br>它被托起来了！</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p>轻轻一推<br>小车无摩擦滑行很远</p>
+    </div>
+  </div>
+  <div class="exp-box" style="margin-top:16px">
+    <h3>🔍 为什么滑这么远？</h3>
+    <p>普通小车有轮子摩擦地面，但磁悬浮小车和轨道之间完全没有接触——<span class="highlight">零摩擦</span>！只有空气阻力，所以推一下能滑很远。</p>
+  </div>
+  <div class="material-list" style="margin-top:10px">
+    <span class="material-tag">磁悬浮套件(6-9元)</span>
+    <span class="material-tag">塑料小车</span>
+    <span class="material-tag">磁铁若干</span>
+  </div>
+</div>
+
+<!-- 7. 多级加速 -->
+<div class="slide">
+  <h2>进阶：多级电磁加速轨道</h2>
+  <p>把多个线圈排成一排——<span class="highlight">逐级加速，越来越快！</span></p>
+  <div class="card-grid" style="margin-top:20px">
+    <div class="card">
+      <div class="icon">🔢</div>
+      <h3>多级原理</h3>
+      <p>第1级线圈推一下→铁球加速</p>
+      <p>第2级线圈再推一下→更快</p>
+      <p>第3级线圈继续推→超级快！</p>
+      <p style="color:#c084fc;margin-top:10px">就像接力赛，每级都加一把力</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>实际应用</h3>
+      <ul>
+        <li>航母电磁弹射（1级超大推力）</li>
+        <li>电磁炮（多级加速弹丸）</li>
+        <li>粒子加速器（数百级！）</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 8. 隔空取电 -->
+<div class="slide">
+  <h2>实验三：隔空取电——无线充电 📡</h2>
+  <p>不需要电线！<span class="highlight">隔着空气</span>就能点亮LED</p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>做一个发射线圈<br>接上电池+振荡电路</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>做一个接收线圈<br>接上LED</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>两个线圈靠近<br>（不需要接触！）</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p>接收端的LED亮了！<br>电"飞"过去了！</p>
+    </div>
+  </div>
+  <div class="exp-box" style="margin-top:20px">
+    <h3>🔍 电磁感应——特斯拉的伟大发现</h3>
+    <p>发射线圈通交变电流→产生变化的磁场→磁场穿过接收线圈→在接收线圈中感生出电流→LED亮了！这就是 <span class="highlight">无线充电</span> 的核心原理，你的手机无线充电、电动牙刷充电，都是这样工作的。</p>
+  </div>
+  <div class="material-list" style="margin-top:10px">
+    <span class="material-tag">无线充电套件(7-10元)</span>
+    <span class="material-tag">线圈×2</span>
+    <span class="material-tag">LED</span>
+  </div>
+</div>
+
+<!-- 9. 光固化介绍 -->
+<div class="slide">
+  <h2>光固化：液体变固体的魔法 💎</h2>
+  <p>一种特殊的液体树脂，用 <span class="highlight">紫外线照一下</span>，3-6分钟就变硬！</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🧪</div>
+      <h3>UV树脂</h3>
+      <p>液态树脂中含有"光引发剂"——紫外线一照，引发剂激活，树脂分子手拉手连成固体。</p>
+      <p style="color:#c084fc;margin-top:8px">化学名：光聚合反应</p>
+    </div>
+    <div class="card">
+      <div class="icon">🖨️</div>
+      <h3>光固化3D打印</h3>
+      <p>打印机用紫外线逐层扫描液态树脂——每一层照一下变固体，层层堆叠变成立体模型！这就是SLA技术。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 10. 实验四：UV手工 -->
+<div class="slide">
+  <h2>实验四：DIY光固化饰品 💍</h2>
+  <p>用UV树脂做自己的<span class="highlight">钥匙扣、项链、小摆件</span></p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>选一个硅胶模具<br>（星星/爱心/动物...）</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>倒入UV树脂<br>可以加闪粉/干花/色素</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>紫外线灯照射<br>3-6分钟固化</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p>脱模！你的专属饰品诞生了！<br>穿上绳子就是钥匙扣</p>
+    </div>
+  </div>
+  <div class="warning-box" style="margin-top:16px">
+    <h3>⚠️ UV树脂操作安全</h3>
+    <ul>
+      <li><span class="highlight">必须戴一次性手套！</span>树脂固化前不要接触皮肤</li>
+      <li>保持教室通风</li>
+      <li>固化后完全无毒，可以安全佩戴</li>
+      <li>紫外线灯不要直射眼睛</li>
+    </ul>
+  </div>
+  <div class="material-list" style="margin-top:10px">
+    <span class="material-tag">UV树脂+模具</span>
+    <span class="material-tag">紫外线灯</span>
+    <span class="material-tag">一次性手套</span>
+    <span class="material-tag">闪粉/干花</span>
+  </div>
+</div>
+
+<!-- 11. 3D打印演示 -->
+<div class="slide">
+  <h2>实验五：光固化3D打印观摩 🖨️</h2>
+  <p>老师演示 <span class="highlight">SLA光固化3D打印机</span> 的工作全过程</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">👀</div>
+      <h3>观察什么</h3>
+      <ul>
+        <li>液态树脂→逐层紫外扫描→立体实物</li>
+        <li>打印平台从液面下缓缓升起</li>
+        <li>每一层只有0.05mm厚！</li>
+        <li>一个钥匙扣大概打30-60分钟</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🎓</div>
+      <h3>核心知识</h3>
+      <ul>
+        <li>SLA = 立体光固化成型</li>
+        <li>和FDM（熔融堆积）的区别</li>
+        <li>光固化精度更高（表面光滑）</li>
+        <li>这就是工业级3D打印的主流技术</li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:12px">
+    <h3>💰 设备参考</h3>
+    <p>入门级光固化3D打印机（创想三维/EntINA等）约500-800元，1台足够全班观摩。设备自带遮光外壳，紫外线风险可控。</p>
+  </div>
+</div>
+
+<!-- 12. 四个实验串联 -->
+<div class="slide">
+  <h2>🔗 四个实验的内在联系</h2>
+  <p>这些实验不是孤立的——它们都在讲<span class="highlight">电磁学+材料科学</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>电磁弹射</h3>
+      <p>电→磁→力→运动<br><span style="color:#a78bfa">电磁力做功</span></p>
+    </div>
+    <div class="card">
+      <div class="icon">🚄</div>
+      <h3>磁悬浮</h3>
+      <p>磁力对抗重力<br><span style="color:#a78bfa">磁场空间分布</span></p>
+    </div>
+    <div class="card">
+      <div class="icon">📡</div>
+      <h3>隔空取电</h3>
+      <p>变化磁场→感应电流<br><span style="color:#a78bfa">电磁感应定律</span></p>
+    </div>
+    <div class="card">
+      <div class="icon">💎</div>
+      <h3>光固化</h3>
+      <p>紫外线+树脂→固态<br><span style="color:#a78bfa">光化学+材料</span></p>
+    </div>
+  </div>
+  <p style="margin-top:20px;color:#c084fc">从电磁学到光化学——物理世界比你想象的更精彩！</p>
+</div>
+
+<!-- 13. 安全总则 -->
+<div class="slide">
+  <h2>🛡️ 模块三 · 安全总则</h2>
+  <div class="warning-box" style="margin-top:10px">
+    <h3>四大安全红线</h3>
+    <ul>
+      <li><span class="highlight">1. 电压上限：</span>所有实验≤6V，绝对不用市电插座</li>
+      <li><span class="highlight">2. 接线断电：</span>任何接线操作前，先断开电池</li>
+      <li><span class="highlight">3. 禁止短路：</span>电池正负极绝不能用金属导线直连</li>
+      <li><span class="highlight">4. 树脂防护：</span>UV树脂操作戴手套+通风，紫外线勿射眼</li>
+    </ul>
+  </div>
+  <div class="info-box" style="margin-top:12px">
+    <h3>📋 课后必做</h3>
+    <p>整理桌面归位：导线放回盒、电池取出、磁铁收好、螺丝细小配件归位防误食、树脂废料扔指定垃圾桶。</p>
+  </div>
+</div>
+
+<!-- 14. 成本 -->
+<div class="slide">
+  <h2>💰 材料成本一览</h2>
+  <div style="background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);border-radius:12px;padding:24px;max-width:700px;width:100%;margin-top:10px">
+    <table style="width:100%;border-collapse:collapse;color:#cbd5e1">
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.3)">
+        <th style="padding:10px;text-align:left;color:#c084fc">项目</th>
+        <th style="padding:10px;text-align:right;color:#c084fc">单价</th>
+        <th style="padding:10px;text-align:right;color:#c084fc">说明</th>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.1)">
+        <td style="padding:10px">钕铁硼磁铁</td><td style="padding:10px;text-align:right">~2元</td><td style="padding:10px;text-align:right;color:#94a3b8">1688批量</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.1)">
+        <td style="padding:10px">磁悬浮套件</td><td style="padding:10px;text-align:right">6-9元</td><td style="padding:10px;text-align:right;color:#94a3b8">含轨道+小车</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.1)">
+        <td style="padding:10px">无线充电套件</td><td style="padding:10px;text-align:right">7-10元</td><td style="padding:10px;text-align:right;color:#94a3b8">双线圈+LED</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.1)">
+        <td style="padding:10px">UV树脂+模具+灯</td><td style="padding:10px;text-align:right">15-20元</td><td style="padding:10px;text-align:right;color:#94a3b8">/人</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(168,85,247,0.1)">
+        <td style="padding:10px">光固化3D打印机</td><td style="padding:10px;text-align:right">500-800元</td><td style="padding:10px;text-align:right;color:#94a3b8">1台/班(演示用)</td>
+      </tr>
+      <tr>
+        <td style="padding:10px;color:#c084fc;font-weight:bold">单人总材料成本</td>
+        <td style="padding:10px;text-align:right;color:#c084fc;font-weight:bold">≤50元</td><td style="padding:10px;text-align:right;color:#94a3b8">不含打印机</td>
+      </tr>
+    </table>
+  </div>
+  <p style="margin-top:16px;color:#94a3b8">采购渠道：1688/淘宝批量采购，性价比极高</p>
+</div>
+
+<!-- 15. 总结 -->
+<div class="slide">
+  <h2>🎯 模块三 · 你学到了什么</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>电磁学核心</h3>
+      <ul>
+        <li>电流产生磁场</li>
+        <li>变化磁场产生电流（电磁感应）</li>
+        <li>电磁力可以弹射、悬浮物体</li>
+        <li>可以隔空传输能量</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🔬</div>
+      <h3>动手能力</h3>
+      <ul>
+        <li>搭建电路</li>
+        <li>绕制线圈</li>
+        <li>操作UV树脂</li>
+        <li>使用万用表测量</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🧠</div>
+      <h3>思维方式</h3>
+      <ul>
+        <li>观察现象 → 提出假设 → 实验验证</li>
+        <li>能量不会凭空产生，但可以转化</li>
+        <li>看不见的力也能被"画"出来</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🌍</div>
+      <h3>真实世界</h3>
+      <ul>
+        <li>电磁弹射=航母技术</li>
+        <li>磁悬浮=未来交通</li>
+        <li>无线充电=你的手机</li>
+        <li>光固化=3D打印</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 16. 下节预告 -->
+<div class="slide">
+  <div class="big-num" style="font-size:3em">✈️</div>
+  <h2>下一站：飞向天空！</h2>
+  <p style="font-size:1.3em;color:#c084fc;margin-top:10px">模块五 · 无人机入门</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">📐</div>
+      <h3>飞行原理</h3>
+      <p>飞机为什么能飞？<br>升力、推力、重力的较量</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎮</div>
+      <h3>基础操控</h3>
+      <p>起飞！降落！悬停！<br>模拟器练习+真机飞行</p>
+    </div>
+    <div class="card">
+      <div class="icon">💻</div>
+      <h3>编队编程</h3>
+      <p>用代码控制无人机<br>画图形！编队飞！</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎬</div>
+      <h3>航拍创作</h3>
+      <p>上帝视角看世界<br>制作自己的航拍大片</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="page-indicator" id="pageInd">1 / 16</div>
+<div class="nav-hint">← → 翻页 | F 全屏 | 点击底部导出</div>
+
+<script>
+let current=0;
+const slides=document.querySelectorAll('.slide');
+const indicator=document.getElementById('pageInd');
+function show(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  slides[i].classList.add('active');
+  indicator.textContent=(i+1)+' / '+slides.length;
+  current=i;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();if(current<slides.length-1)show(current+1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(current>0)show(current-1)}
+  if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFullscreen()}
+});
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  let dx=e.changedTouches[0].clientX-touchStartX;
+  if(dx<-50&&current<slides.length-1)show(current+1);
+  if(dx>50&&current>0)show(current-1);
+});
+function toggleFullscreen(){
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen()}else{document.exitFullscreen()}
+}
+function exportPDF(){window.print()}
+</script>
+</body>
+</html>

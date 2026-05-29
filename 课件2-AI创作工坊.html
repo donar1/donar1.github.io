@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI创作工坊 | 用AI写游戏、画图、做3D、写故事</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e27;
+  --card: #141832;
+  --accent: #4da6ff;
+  --accent2: #ff7b42;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --purple: #a78bfa;
+  --pink: #f472b6;
+  --text: #e2e8f0;
+  --sub: #94a3b8;
+  --radius: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+}
+.slide { display: none; width: 100%; max-width: 1000px; animation: fadeIn 0.4s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- NAV BAR ---- */
+.nav-bar {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 24px; background: rgba(20,24,50,0.9);
+  border-top: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
+}
+.nav-bar button {
+  padding: 8px 18px; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--text);
+  cursor: pointer; font-size: 14px; transition: all 0.2s;
+}
+.nav-bar button:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+.nav-bar button:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-indicator { color: var(--sub); font-size: 14px; min-width: 80px; text-align: center; }
+.progress-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+/* ---- SLIDE STYLES ---- */
+.cover-slide { text-align: center; }
+.cover-slide .icon-hero { font-size: 80px; margin-bottom: 16px; }
+.cover-slide h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+.cover-slide .subtitle { font-size: 20px; color: var(--sub); margin-bottom: 24px; }
+.cover-slide .meta { font-size: 14px; color: var(--sub); }
+
+h2 { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+h2 .emoji { font-size: 36px; margin-right: 8px; }
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: var(--accent); }
+
+.card-grid { display: grid; gap: 16px; }
+.card-grid.two { grid-template-columns: 1fr 1fr; }
+.card-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06); transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .icon { font-size: 32px; margin-bottom: 10px; }
+.card h4 { font-size: 16px; margin-bottom: 6px; }
+.card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+.highlight-box {
+  background: linear-gradient(135deg, rgba(255,123,66,0.12), rgba(244,114,182,0.12));
+  border: 1px solid rgba(255,123,66,0.25);
+  border-radius: var(--radius); padding: 24px; text-align: center; margin: 16px 0;
+}
+.highlight-box p { font-size: 18px; color: var(--text); }
+.highlight-box .big-num { font-size: 48px; font-weight: 800; color: var(--accent2); }
+
+.blue-box {
+  background: linear-gradient(135deg, rgba(77,166,255,0.12), rgba(167,139,250,0.12));
+  border: 1px solid rgba(77,166,255,0.25);
+  border-radius: var(--radius); padding: 24px; text-align: center; margin: 16px 0;
+}
+
+.chat-demo {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+  font-size: 14px; line-height: 1.8;
+}
+.chat-demo .line { margin-bottom: 6px; }
+.chat-demo .line.user { color: #4ade80; }
+.chat-demo .line.ai { color: var(--accent); }
+.chat-demo .line.result { color: var(--yellow); }
+.chat-demo .line.cmd { color: var(--purple); }
+
+.step-list { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px 20px; border: 1px solid rgba(255,255,255,0.06);
+}
+.step .step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent2); color: #000;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; flex-shrink: 0;
+}
+.step p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.step strong { color: var(--text); }
+
+.demo-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+.demo-content { background: var(--card); border-radius: var(--radius); padding: 20px; border: 1px solid rgba(255,255,255,0.06); }
+.demo-preview {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 2px dashed var(--accent2); display: flex; align-items: center;
+  justify-content: center; font-size: 60px; min-height: 200px;
+}
+
+.tips-list { display: flex; flex-direction: column; gap: 12px; }
+.tip { display: flex; gap: 12px; background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid rgba(255,255,255,0.06); }
+.tip .tip-icon { font-size: 28px; flex-shrink: 0; }
+.tip .tip-body h4 { margin-bottom: 4px; }
+.tip .tip-body p { font-size: 13px; color: var(--sub); }
+
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.summary-item {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 12px;
+}
+.summary-item .check { font-size: 24px; }
+.summary-item span { font-size: 14px; }
+
+.tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.tag.red { background: rgba(248,113,113,0.15); color: #f87171; }
+.tag.green { background: rgba(74,222,128,0.15); color: var(--green); }
+.tag.blue { background: rgba(77,166,255,0.15); color: var(--accent); }
+
+@media (max-width: 768px) {
+  .card-grid.two, .card-grid.three { grid-template-columns: 1fr; }
+  .demo-grid { grid-template-columns: 1fr; }
+  .cover-slide h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+
+<!-- 第1页：封面 -->
+<div class="slide active cover-slide">
+  <div class="icon-hero">🎨</div>
+  <h1>AI创作工坊</h1>
+  <div class="subtitle">写游戏 · 画图 · 做3D · 写故事</div>
+  <div class="meta">少儿机器人工程启蒙 · 课件2/4 | 用自然语言创造一切</div>
+</div>
+
+<!-- 第2页：课程目标 -->
+<div class="slide">
+  <h2><span class="emoji">🎯</span>今天玩什么？</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🎮</div><h4>AI写游戏</h4><p>说一句话，AI就帮你做出可玩的游戏</p></div>
+    <div class="card"><div class="icon">🖼️</div><h4>AI画图</h4><p>描述你脑海中的画面，AI把它画出来</p></div>
+    <div class="card"><div class="icon">🧊</div><h4>AI做3D模型</h4><p>用文字描述，AI生成三维立体模型</p></div>
+    <div class="card"><div class="icon">📖</div><h4>AI写故事</h4><p>你说个开头，AI帮你写完整个冒险</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p>全程不需要写一行代码，靠你的一张嘴就够了！</p>
+  </div>
+</div>
+
+<!-- 第3页：回顾 -->
+<div class="slide">
+  <h2><span class="emoji">🔄</span>上节课回顾</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">💻</div><h4>计算机基础</h4><p>CPU大脑、内存记事本、硬盘仓库</p></div>
+    <div class="card"><div class="icon">⚙️</div><h4>自动化思维</h4><p>发现问题→拆解→让AI执行</p></div>
+    <div class="card"><div class="icon">💬</div><h4>WorkBuddy初体验</h4><p>说出需求→AI理解→自动完成</p></div>
+    <div class="card"><div class="icon">🔥</div><h4>震撼认知</h4><p>AI可以在几秒内写出游戏/画图/解题</p></div>
+  </div>
+  <div class="blue-box" style="margin-top:16px;">
+    <p>今天，轮到你来当指挥官，指挥AI创造出真正的作品！</p>
+  </div>
+</div>
+
+<!-- 第4页：AI写游戏 — 震撼演示 -->
+<div class="slide">
+  <h2><span class="emoji">🎮</span>见证魔法：30秒出游戏</h2>
+  <div class="chat-demo" style="margin-top:24px;">
+    <div class="line user">👦 <strong>我：</strong>帮我做一个打地鼠游戏，有9个洞，地鼠随机冒出来，</div>
+    <div class="line user">    点中加10分，限时30秒</div>
+    <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong>好的，正在为你生成打地鼠游戏……</div>
+    <div class="line cmd">    [创建HTML文件] [生成游戏逻辑] [添加计分系统] [添加计时器]</div>
+    <div class="line result">    ████████████████ 100%</div>
+    <div class="line result">    ✅ 完成！点击这里就可以玩了 ↓</div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <div class="big-num">30秒</div>
+    <p>从一句话到一个可玩的游戏</p>
+  </div>
+</div>
+
+<!-- 第5页：游戏实战 -->
+<div class="slide">
+  <h2><span class="emoji">🖐️</span>你来试试：指挥AI做游戏</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">1</div><p><strong>选一个你想做的游戏：</strong><br>贪吃蛇 · 俄罗斯方块 · 五子棋 · 飞机大战 · 弹球 · 迷宫</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>告诉WorkBuddy你想怎么做：</strong><br>比如 "帮我做一个贪吃蛇，用方向键控制，吃到食物变长，撞墙就输"</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>看AI工作：</strong>观察它如何一步步生成代码、创建文件、打开游戏</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>玩起来！</strong>测试你的游戏，如果有不满意的地方，告诉AI修改</p></div>
+  </div>
+</div>
+
+<!-- 第6页：AI画图 — 震撼演示 -->
+<div class="slide">
+  <h2><span class="emoji">🖼️</span>你描述，AI画</h2>
+  <div class="demo-grid" style="margin-top:24px;">
+    <div class="demo-content">
+      <div class="chat-demo">
+        <div class="line user">👧 <strong>我：</strong>画一只在月球上跳芭蕾舞的兔子，</div>
+        <div class="line user">    背景是地球从月平线上升起，要有星空</div>
+        <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong>画面描述已理解，正在生成……</div>
+        <div class="line result">✅ 图片已生成！</div>
+      </div>
+    </div>
+    <div class="demo-preview">
+      🐰🌍🌙✨
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:16px; color:var(--pink);">
+    <span class="tag red">文字</span> → <span class="tag blue">AI理解</span> → <span class="tag green">精美图片</span>
+  </div>
+</div>
+
+<!-- 第7页：画图实战 -->
+<div class="slide">
+  <h2><span class="emoji">🎨</span>你来当艺术总监</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">1</div><p><strong>想一个画面：</strong>可以是任何东西——太空城堡、海底城市、会飞的汽车</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>告诉AI细节：</strong>越具体越好——"一只穿西装的猫、坐在咖啡馆喝咖啡、窗外下雨、蒸汽朋克风格"</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>看AI创作：</strong>几秒钟后，你的想象就变成了眼前的画面</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>不满意就改：</strong>"把猫换成老虎""背景改成沙滩"——AI立刻改</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>💡 秘诀：描述越具体，AI画得越像你想要的</p>
+  </div>
+</div>
+
+<!-- 第8页：AI做3D模型 -->
+<div class="slide">
+  <h2><span class="emoji">🧊</span>文字变3D！</h2>
+  <div class="demo-grid" style="margin-top:24px;">
+    <div class="demo-content">
+      <div class="chat-demo">
+        <div class="line user">👦 <strong>我：</strong>帮我生成一个太空机器人的3D模型，</div>
+        <div class="line user">    要有发光的眼睛和可以动的机械手臂</div>
+        <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong>正在生成3D模型……</div>
+        <div class="line result">✅ 3D模型已生成！可以旋转查看</div>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--sub);">
+        ⚡ 3D模型可以用于游戏、动画、甚至用3D打印机打印出来！
+      </p>
+    </div>
+    <div class="demo-preview" style="border-color:var(--purple);">
+      🤖💡
+    </div>
+  </div>
+</div>
+
+<!-- 第9页：3D实战 -->
+<div class="slide">
+  <h2><span class="emoji">🔧</span>从想象到实物</h2>
+  <div class="card-grid three" style="margin-top:24px;">
+    <div class="card"><div class="icon">💬</div><h4>描述需求</h4><p>"我要一个四轮小车底座，能装电机和传感器"</p></div>
+    <div class="card"><div class="icon">🧊</div><h4>生成模型</h4><p>AI自动生成3D模型文件</p></div>
+    <div class="card"><div class="icon">🖨️</div><h4>打印实物</h4><p>用3D打印机把模型变成真实物体</p></div>
+  </div>
+  <div class="blue-box" style="margin-top:16px;">
+    <p>🔄 这就是"数字世界 → 物理世界"的魔法！后面的机器人课上，你可以用AI为自己设计专属零件</p>
+  </div>
+</div>
+
+<!-- 第10页：AI写故事 -->
+<div class="slide">
+  <h2><span class="emoji">📖</span>AI是你的专属作家</h2>
+  <div class="chat-demo" style="margin-top:24px;">
+    <div class="line user">👧 <strong>我：</strong>帮我写一个冒险故事。主角是一个12岁的女孩小雨，</div>
+    <div class="line user">    她在废品站发现了一台废弃的机器人，</div>
+    <div class="line user">    修好之后发现这个机器人来自未来……</div>
+    <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong></div>
+    <div class="line ai">    第一章：废品站里的秘密</div>
+    <div class="line ai">    小雨蹲在一堆生锈的零件中间，手指被锋利的铁片</div>
+    <div class="line ai">    划了一下，她没有在意。因为在最深处，一块防水布</div>
+    <div class="line ai">    下面，有东西在发光……</div>
+    <div class="line ai">    [继续生成中...]</div>
+    <div class="line result" style="margin-top:4px;">✅ 故事已完成！全文约800字，包含3个章节</div>
+  </div>
+</div>
+
+<!-- 第11页：故事实战 -->
+<div class="slide">
+  <h2><span class="emoji">✍️</span>你当导演，AI写剧本</h2>
+  <div class="tips-list" style="margin-top:24px;">
+    <div class="tip">
+      <div class="tip-icon">🎭</div>
+      <div class="tip-body"><h4>选角色</h4><p>告诉AI主角是谁——你可以是你自己、一个机器人、一只会说话的猫</p></div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">🌍</div>
+      <div class="tip-body"><h4>定世界</h4><p>发生在哪？未来都市、魔法森林、海底王国、火星基地……</p></div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">⚔️</div>
+      <div class="tip-body"><h4>设冲突</h4><p>主角要解决什么问题？拯救世界、寻找宝藏、破解谜题</p></div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📝</div>
+      <div class="tip-body"><h4>再加料</h4><p>"加入搞笑对话""来一个反转结局""配上插图描述"</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 第12页：自由创作时间 -->
+<div class="slide">
+  <h2><span class="emoji">🚀</span>自由创作时间</h2>
+  <div class="highlight-box">
+    <p style="font-size:20px;">现在，打开 WorkBuddy，开始你的第一次 AI 创作！</p>
+  </div>
+  <div class="card-grid three" style="margin-top:16px;">
+    <div class="card" style="border-top:3px solid var(--accent2);">
+      <div class="icon">🎮</div>
+      <h4>路线A：游戏开发师</h4>
+      <p>用一句话做一个游戏<br>然后叫同学来玩</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--pink);">
+      <div class="icon">🎨</div>
+      <h4>路线B：艺术总监</h4>
+      <p>画一幅天马行空的画<br>打印出来带回家</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--purple);">
+      <div class="icon">📖</div>
+      <h4>路线C：故事大王</h4>
+      <p>写一个属于你自己的<br>奇幻冒险故事</p>
+    </div>
+  </div>
+</div>
+
+<!-- 第13页：作品展示 -->
+<div class="slide">
+  <h2><span class="emoji">🏆</span>作品展示大会</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">🗣️</div><p><strong>说出你的创作：</strong>告诉同学们你用AI做了什么</p></div>
+    <div class="step"><div class="step-num">🎯</div><p><strong>分享指挥过程：</strong>你说了什么？AI怎么回应的？中间改了哪里？</p></div>
+    <div class="step"><div class="step-num">🤔</div><p><strong>总结经验：</strong>怎么让AI更好地理解你？有没有什么技巧？</p></div>
+    <div class="step"><div class="step-num">👏</div><p><strong>互相点赞：</strong>给你最喜欢的同学作品投一票</p></div>
+  </div>
+</div>
+
+<!-- 第14页：指挥AI的秘籍 -->
+<div class="slide">
+  <h2><span class="emoji">📋</span>高效指挥AI的四个秘籍</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🎯</div><h4>秘籍一：说清楚要什么</h4><p>❌ "帮我做个东西"<br>✅ "帮我做一个五子棋游戏，黑白双方轮流下，五连珠就赢"</p></div>
+    <div class="card"><div class="icon">📝</div><h4>秘籍二：给足够细节</h4><p>❌ "画一只猫"<br>✅ "画一只橘猫，坐在窗台上，窗外下着雨，暖色调"</p></div>
+    <div class="card"><div class="icon">🔄</div><h4>秘籍三：不满意就改</h4><p>AI不是一次成功的——说"把背景换成太空""让主角跑快点"，它会立刻调整</p></div>
+    <div class="card"><div class="icon">💡</div><h4>秘籍四：大胆尝试</h4><p>没有什么"不可能"——试试让AI写诗、编曲、分析数据、翻译古文</p></div>
+  </div>
+</div>
+
+<!-- 第15页：总结 + 预告 -->
+<div class="slide">
+  <h2><span class="emoji">✅</span>今天你做到了！</h2>
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="summary-item"><span class="check">🎮</span><span>用AI做出了自己的第一个游戏</span></div>
+    <div class="summary-item"><span class="check">🖼️</span><span>指挥AI画出了你脑海中的画面</span></div>
+    <div class="summary-item"><span class="check">🧊</span><span>了解了文字生成3D模型的原理</span></div>
+    <div class="summary-item"><span class="check">📖</span><span>让AI帮你写了一个专属故事</span></div>
+    <div class="summary-item"><span class="check">💬</span><span>学会了高效指挥AI的沟通技巧</span></div>
+    <div class="summary-item"><span class="check">🔥</span><span>体验了"说→做"的AI创作模式</span></div>
+  </div>
+  <div class="highlight-box" style="margin-top:20px;">
+    <p style="font-size:20px;">下一节课：我的AI助手 —— 搭建一个属于你自己的智能体！🤖</p>
+  </div>
+</div>
+
+</div><!-- end slide-container -->
+
+<div class="nav-bar">
+  <button id="btn-prev" onclick="goSlide(-1)">◀ 上一页</button>
+  <div class="page-indicator" id="page-ind">1 / 15</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:6.7%;"></div></div>
+  <button id="btn-next" onclick="goSlide(1)">下一页 ▶</button>
+  <button style="margin-left:20px;background:var(--accent);color:#000;border:none;font-weight:600;" onclick="exportPPTX()">📥 导出PPTX</button>
+  <button onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const indicator = document.getElementById('page-ind');
+const progressFill = document.getElementById('progress-fill');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+
+function goSlide(dir) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, current + dir));
+  slides[current].classList.add('active');
+  indicator.textContent = `${current + 1} / ${total}`;
+  progressFill.style.width = `${((current + 1) / total) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(-1); }
+  if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); toggleFullscreen(); }
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) goSlide(diff > 0 ? 1 : -1);
+});
+
+function exportPPTX() {
+  alert('PPTX导出功能即将上线！\n\n当前课件包含15页幻灯片，\n可以使用浏览器打印功能导出PDF：\n按 Ctrl+P → 另存为PDF');
+}
+
+btnPrev.disabled = true;
+</script>
+
+</body>
+</html>

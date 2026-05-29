@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞赛课预览 — 竞赛展示 + 结课大挑战</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#0f0a1a;color:#e0e0e0;overflow:hidden}
+.slides{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(0.95);transition:opacity 0.5s,transform 0.5s;pointer-events:none;padding:60px}
+.slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.slide h1{font-size:2.8em;margin-bottom:20px;background:linear-gradient(135deg,#f59e0b,#fbbf24,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.slide h2{font-size:2em;margin-bottom:16px;color:#fbbf24;text-align:center}
+.slide h3{font-size:1.4em;color:#f59e0b;margin-bottom:12px}
+.slide p{font-size:1.15em;line-height:1.8;max-width:900px;text-align:center;color:#cbd5e1}
+.slide ul{font-size:1.1em;line-height:2;max-width:850px;color:#cbd5e1}
+.slide li{margin-bottom:6px}
+.slide .highlight{color:#fbbf24;font-weight:bold}
+.slide .sub-highlight{color:#f472b6}
+.slide .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1000px;width:100%}
+.slide .card{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:16px;padding:28px;transition:transform 0.3s}
+.slide .card:hover{transform:translateY(-4px);border-color:rgba(245,158,11,0.5)}
+.slide .card h3{font-size:1.3em;margin-bottom:10px;color:#fbbf24}
+.slide .card p,.slide .card ul{font-size:1em;text-align:left;color:#94a3b8}
+.slide .card .icon{font-size:2.2em;margin-bottom:10px}
+.slide .trophy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;width:100%}
+.slide .trophy-card{background:rgba(245,158,11,0.06);border:2px solid rgba(245,158,11,0.2);border-radius:16px;padding:24px;text-align:center;transition:all 0.3s}
+.slide .trophy-card:hover{transform:translateY(-6px);border-color:#f59e0b;box-shadow:0 8px 30px rgba(245,158,11,0.15)}
+.slide .trophy-card .icon{font-size:3em;margin-bottom:12px}
+.slide .trophy-card h3{font-size:1.2em;color:#fbbf24;margin-bottom:8px}
+.slide .trophy-card p{font-size:0.9em;color:#94a3b8;text-align:center}
+.slide .step-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;width:100%}
+.slide .step{background:rgba(245,158,11,0.06);border-left:3px solid #f59e0b;border-radius:8px;padding:18px;text-align:center}
+.slide .step-num{font-size:2em;font-weight:bold;color:#fbbf24;margin-bottom:8px}
+.slide .step p{font-size:0.95em;color:#94a3b8}
+.slide .big-num{font-size:5em;font-weight:900;background:linear-gradient(135deg,#f59e0b,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.slide .exp-box{background:rgba(0,0,0,0.3);border:1px dashed rgba(245,158,11,0.4);border-radius:12px;padding:20px;margin:10px 0;max-width:800px;width:100%}
+.slide .exp-box h3{color:#fbbf24}
+.slide .exp-box p{text-align:left;color:#94a3b8;font-size:0.95em}
+.slide .timeline{display:flex;align-items:center;justify-content:center;gap:0;max-width:900px;width:100%;flex-wrap:wrap;padding:20px 0}
+.slide .timeline-dot{width:16px;height:16px;border-radius:50%;background:#fbbf24;flex-shrink:0}
+.slide .timeline-line{width:60px;height:2px;background:linear-gradient(90deg,#fbbf24,#f59e0b);flex-shrink:0}
+.slide .timeline-item{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:12px 16px;text-align:center;min-width:80px}
+.slide .timeline-item p{font-size:0.85em;color:#94a3b8}
+.slide .timeline-item .title{color:#fbbf24;font-weight:bold;font-size:0.95em}
+.page-indicator{position:fixed;bottom:20px;right:30px;color:#fbbf24;font-size:0.9em;z-index:100;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:20px}
+.nav-hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#64748b;font-size:0.85em;z-index:100}
+.controls{position:fixed;top:15px;right:20px;z-index:100;display:flex;gap:8px}
+.controls button{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:#fbbf24;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
+.controls button:hover{background:rgba(245,158,11,0.3)}
+.bg-glow{position:fixed;top:50%;left:50%;width:700px;height:700px;background:radial-gradient(circle,rgba(245,158,11,0.06) 0%,transparent 70%);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<div class="controls">
+  <button onclick="exportPDF()">导出PDF</button>
+  <button onclick="toggleFullscreen()">全屏</button>
+</div>
+
+<div class="slides" id="slides">
+
+<!-- 1. 封面 -->
+<div class="slide active">
+  <div class="big-num" style="font-size:4em;margin-bottom:8px">🏆🚀</div>
+  <h1>竞赛课预览</h1>
+  <p style="font-size:1.5em;color:#fbbf24;margin-top:10px">竞赛展示 + 结课大挑战</p>
+  <p style="color:#64748b;margin-top:20px">少儿机器人工程启蒙 · 模块六 · 第33-34周</p>
+  <p style="color:#475569;margin-top:6px">34周课程 · 最后一站！</p>
+</div>
+
+<!-- 2. 课程目标 -->
+<div class="slide">
+  <h2>最后两周：看到更高的舞台</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">👀</div>
+      <h3>第33周：竞赛世界</h3>
+      <ul>
+        <li>了解国内主流机器人竞赛</li>
+        <li>观看往届优秀选手作品</li>
+        <li>理解竞赛规则和评分标准</li>
+        <li>找到自己感兴趣的方向</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🎪</div>
+      <h3>第34周：结课大挑战</h3>
+      <ul>
+        <li>小组综合项目（机器人+AI+物理）</li>
+        <li>成果展示会（家长参加）</li>
+        <li>颁发结业证书</li>
+        <li>竞赛班选拔报名</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 竞赛介绍 -->
+<div class="slide">
+  <h2>🏅 国内主流青少年机器人竞赛</h2>
+  <div class="trophy-grid" style="margin-top:16px">
+    <div class="trophy-card">
+      <div class="icon">🇨🇳</div>
+      <h3>全国青少年机器人竞赛</h3>
+      <p>中国科协主办<br>最具权威性<br>小学/初中/高中分组</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🌍</div>
+      <h3>VEX机器人竞赛</h3>
+      <p>全球规模最大<br>吉尼斯世界纪录<br>从区域赛到世锦赛</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🔧</div>
+      <h3>MakeX</h3>
+      <p>深圳创客工场主办<br>对抗性+工程笔记<br>联盟赛制更刺激</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">💻</div>
+      <h3>蓝桥杯</h3>
+      <p>编程专项赛<br>Scratch/Python/C++<br>青少年组竞争激烈</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🤖</div>
+      <h3>WRO</h3>
+      <p>世界机器人奥林匹克<br>创意赛+常规赛<br>每年主题不同</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🎯</div>
+      <h3>中小学信息素养大赛</h3>
+      <p>教育部白名单赛事<br>升学加分认可<br>涵盖机器人+编程+创客</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 比赛比什么 -->
+<div class="slide">
+  <h2>比赛到底比什么？🔍</h2>
+  <p>大多数竞赛考查<span class="highlight">四个维度</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⚙️</div>
+      <h3>机械设计</h3>
+      <p>结构是否稳固？传动是否高效？设计有没有创新点？</p>
+      <p style="color:#fbbf24;margin-top:8px">你的教具搭建课就是打基础</p>
+    </div>
+    <div class="card">
+      <div class="icon">💻</div>
+      <h3>编程控制</h3>
+      <p>自动程序能否稳定完成？传感器读数处理是否正确？</p>
+      <p style="color:#fbbf24;margin-top:8px">WorkBuddy帮你写代码！</p>
+    </div>
+    <div class="card">
+      <div class="icon">🤝</div>
+      <h3>团队协作</h3>
+      <p>分工是否明确？能否高效沟通？遇到问题如何决策？</p>
+      <p style="color:#fbbf24;margin-top:8px">竞赛大多是2-3人一队</p>
+    </div>
+    <div class="card">
+      <div class="icon">📝</div>
+      <h3>工程笔记</h3>
+      <p>记录了设计过程吗？有没有迭代优化？能量化结果吗？</p>
+      <p style="color:#fbbf24;margin-top:8px">好的笔记=额外加分</p>
+    </div>
+  </div>
+</div>
+
+<!-- 5. 作品观看 -->
+<div class="slide">
+  <h2>🎬 看一看：往届优秀作品</h2>
+  <p>课堂上老师会播放<span class="highlight">3-4个往届获奖作品视频</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🚗</div>
+      <h3>自动搬运机器人</h3>
+      <p>自动识别颜色、抓取、搬运、分类——完全无人操作。用到颜色传感器+机械臂+巡线。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🏗️</div>
+      <h3>智能仓储系统</h3>
+      <p>自动分拣+传送带+立体仓库——微型自动化工厂。用到多个电机+传感器+复杂程序。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🌱</div>
+      <h3>智慧农业机器人</h3>
+      <p>自动识别植物健康、精准浇水施肥——科技助农。用到视觉识别+物联网+自动化。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎨</div>
+      <h3>创意机器人</h3>
+      <p>用色块讲故事、用灯光做表演——不拼技术拼创意。用到结构设计+程序控制+艺术审美。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 6: 你能参加什么 -->
+<div class="slide">
+  <h2>🎯 你已经具备了什么？</h2>
+  <p>盘点你在这34周课程里<span class="highlight">实际掌握的技能</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>机械搭建</h3>
+      <p>32个搭建课题从基础到进阶——齿轮/杠杆/连杆/电机/转向系统——你全会了。</p>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>编程能力</h3>
+      <p>Python基础+循环/函数/列表+Arduino控制+无人机编程——用WorkBuddy辅助写代码。</p>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>物理实验</h3>
+      <p>电/磁/电磁感应/光固化——从现象到原理，能做能讲能记录。</p>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>AI应用</h3>
+      <p>用WorkBuddy做智能体、AI辅助创作/编程/设计——你是AI时代的原住民。</p>
+    </div>
+  </div>
+  <p style="margin-top:16px;color:#fbbf24;font-size:1.2em">这些技能已经足够参加初级竞赛了！🏆</p>
+</div>
+
+<!-- 7. 竞赛路径 -->
+<div class="slide">
+  <h2>🗺️ 竞赛成长路径</h2>
+  <p>从入门到进阶，<span class="highlight">一步一步往上走</span></p>
+  <div class="timeline" style="margin-top:20px">
+    <div class="timeline-item"><p class="title">入门</p><p>蓝桥杯<br>信息素养</p></div>
+    <div class="timeline-line"></div>
+    <div class="timeline-item"><p class="title">提升</p><p>MakeX<br>区域赛</p></div>
+    <div class="timeline-line"></div>
+    <div class="timeline-item"><p class="title">竞技</p><p>VEX<br>全国赛</p></div>
+    <div class="timeline-line"></div>
+    <div class="timeline-item"><p class="title">冲刺</p><p>世锦赛<br>科协国赛</p></div>
+  </div>
+  <div class="exp-box" style="margin-top:24px">
+    <h3>💡 老师建议</h3>
+    <p>先从蓝桥杯编程赛或信息素养大赛入手——门槛低、成就感强、准备周期短（2-3个月）。拿到好成绩后再冲MakeX/VEX等硬件竞赛。</p>
+  </div>
+</div>
+
+<!-- 8. 结课大挑战 -->
+<div class="slide">
+  <h2>🎪 第34周：结课大挑战</h2>
+  <p>分组做一个<span class="highlight">综合项目</span>——融合机器人和AI和物理</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🏗️</div>
+      <h3>项目流程</h3>
+      <p>选题→设计→搭建→编程→调试→展示<br>每组2-3人，分工合作<br>2课时设计+搭建，1课时调试，1课时展示</p>
+    </div>
+    <div class="card">
+      <div class="icon">💡</div>
+      <h3>选题方向（参考）</h3>
+      <ul>
+        <li>智能垃圾桶（超声波+舵机）</li>
+        <li>自动浇花系统（土壤湿度+水泵）</li>
+        <li>声控灯（声音传感器+LED）</li>
+        <li>AI助手+硬件控制（WorkBuddy+Arduino）</li>
+        <li>自选创意项目</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 9. 展示日 -->
+<div class="slide">
+  <h2>🎉 成果展示日流程</h2>
+  <p><span class="highlight">邀请家长参加！</span>这是属于孩子们的荣耀时刻</p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p><span class="highlight">暖场</span><br>播放课程回顾视频<br>34周的精彩瞬间</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p><span class="highlight">展示</span><br>每组3分钟演讲+演示<br>说清楚做了什么+怎么做的</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p><span class="highlight">问答</span><br>老师+家长提问<br>锻炼临场表达能力</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p><span class="highlight">颁奖</span><br>结业证书+奖项<br>竞赛班报名</p>
+    </div>
+  </div>
+</div>
+
+<!-- 10. 奖项设置 -->
+<div class="slide">
+  <h2>🏆 结课奖项</h2>
+  <p>每个人都有自己的闪光点，<span class="highlight">每个孩子都值得被看见</span></p>
+  <div class="trophy-grid" style="margin-top:16px">
+    <div class="trophy-card">
+      <div class="icon">🏗️</div>
+      <h3>最佳建造奖</h3>
+      <p>机械结构设计最巧妙</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">💻</div>
+      <h3>最佳编程奖</h3>
+      <p>代码最简洁/功能最稳定</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🎨</div>
+      <h3>最佳创意奖</h3>
+      <p>想法最独特/最有想象力</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🤝</div>
+      <h3>最佳团队奖</h3>
+      <p>配合最默契/分工最合理</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">📈</div>
+      <h3>最佳进步奖</h3>
+      <p>相比最初进步最大</p>
+    </div>
+    <div class="trophy-card">
+      <div class="icon">🏅</div>
+      <h3>全勤之星</h3>
+      <p>34周一次不落！</p>
+    </div>
+  </div>
+</div>
+
+<!-- 11. 34周回顾 -->
+<div class="slide">
+  <h2>🔙 回顾：34周成长之路</h2>
+  <div style="max-width:900px;width:100%">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+      <span style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);border-radius:8px;padding:8px 14px;color:#818cf8;font-size:0.9em">🧩 魔方</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);border-radius:8px;padding:8px 14px;color:#60a5fa;font-size:0.9em">💻 计算机</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 14px;color:#fbbf24;font-size:0.9em">🤖 WorkBuddy</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(168,85,247,0.2);border:1px solid rgba(168,85,247,0.4);border-radius:8px;padding:8px 14px;color:#c084fc;font-size:0.9em">🧠 AI智能体</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(74,222,128,0.2);border:1px solid rgba(74,222,128,0.4);border-radius:8px;padding:8px 14px;color:#4ade80;font-size:0.9em">🔧 机器人</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.4);border-radius:8px;padding:8px 14px;color:#fbbf24;font-size:0.9em">⚡ 物理实验</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:8px 14px;color:#38bdf8;font-size:0.9em">✈️ 无人机</span>
+      <span style="color:#64748b;font-size:1.2em">→</span>
+      <span style="background:rgba(245,158,11,0.3);border:2px solid #fbbf24;border-radius:8px;padding:8px 14px;color:#fbbf24;font-size:0.9em">🏆 竞赛</span>
+    </div>
+  </div>
+  <div class="exp-box" style="margin-top:24px">
+    <h3>从不会开机到能做竞赛项目</h3>
+    <p>不到一年时间，孩子们掌握了一整套工程思维。这不是"学会了什么软件"——而是 <span class="highlight">"我能用科技做出任何我想做的东西"</span> 的底气和能力。</p>
+  </div>
+</div>
+
+<!-- 12. 竞赛班介绍 -->
+<div class="slide">
+  <h2>🚀 竞赛班预告</h2>
+  <p>下一站——<span class="highlight">从课堂到赛场</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>竞赛班学什么</h3>
+      <ul>
+        <li>专项技术深度训练（机械/编程/电子）</li>
+        <li>竞赛真题模拟+实战演练</li>
+        <li>工程笔记规范化训练</li>
+        <li>团队协作+压力管理</li>
+        <li>带队参加正式比赛</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">📅</div>
+      <h3>时间安排</h3>
+      <ul>
+        <li>每周2次，每次2小时</li>
+        <li>赛前一个月加练（每周3-4次）</li>
+        <li>寒暑假集训营</li>
+        <li>学期中+假期双轨制</li>
+      </ul>
+      <p style="color:#fbbf24;margin-top:8px">需要完成启蒙课全部34周才能报名</p>
+    </div>
+  </div>
+</div>
+
+<!-- 13. 给家长的话 -->
+<div class="slide">
+  <h2>👨‍👩‍👧 给家长的话</h2>
+  <p style="max-width:800px;line-height:2.2;color:#cbd5e1;text-align:left">
+    您的孩子在34周里，完成了从<span class="highlight">"玩积木"</span>到<span class="highlight">"做工程"</span>的跨越。
+  </p>
+  <p style="max-width:800px;line-height:2.2;color:#cbd5e1;text-align:left;margin-top:8px">
+    他们会用电脑（不只是打游戏）、会写代码（用AI当助手）、会搭机械结构、懂电磁原理、飞过无人机、玩过3D打印——<span class="highlight">这不是课外兴趣班，这是未来能力的预装</span>。
+  </p>
+  <p style="max-width:800px;line-height:2.2;color:#cbd5e1;text-align:left;margin-top:8px">
+    课程结束了，但工程思维留下了。接下来——竞赛班，从课堂走向赛场，从学习者变成竞争者。🏆
+  </p>
+</div>
+
+<!-- 14. 结尾 -->
+<div class="slide">
+  <div class="big-num" style="font-size:3em">🎓</div>
+  <h1>恭喜毕业！</h1>
+  <p style="font-size:1.3em;color:#fbbf24;margin-top:16px">少儿机器人工程启蒙 · 34周全程完结</p>
+  <div style="display:flex;gap:12px;margin-top:20px">
+    <span style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);border-radius:20px;padding:8px 20px;color:#fbbf24">🧩 魔方2周</span>
+    <span style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.4);border-radius:20px;padding:8px 20px;color:#60a5fa">🤖 基础18周</span>
+    <span style="background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.4);border-radius:20px;padding:8px 20px;color:#c084fc">⚡ 物理4周</span>
+    <span style="background:rgba(244,114,182,0.15);border:1px solid rgba(244,114,182,0.4);border-radius:20px;padding:8px 20px;color:#f472b6">🧠 AI 4周</span>
+    <span style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);border-radius:20px;padding:8px 20px;color:#38bdf8">✈️ 无人机4周</span>
+    <span style="background:rgba(245,158,11,0.2);border:2px solid #fbbf24;border-radius:20px;padding:8px 20px;color:#fbbf24">🏆 竞赛2周</span>
+  </div>
+  <p style="margin-top:30px;color:#94a3b8;font-size:1.1em">下一个工程师，就是你。</p>
+</div>
+
+</div>
+
+<div class="page-indicator" id="pageInd">1 / 14</div>
+<div class="nav-hint">← → 翻页 | F 全屏 | 点击底部导出</div>
+
+<script>
+let current=0;
+const slides=document.querySelectorAll('.slide');
+const indicator=document.getElementById('pageInd');
+function show(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  slides[i].classList.add('active');
+  indicator.textContent=(i+1)+' / '+slides.length;
+  current=i;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();if(current<slides.length-1)show(current+1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(current>0)show(current-1)}
+  if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFullscreen()}
+});
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  let dx=e.changedTouches[0].clientX-touchStartX;
+  if(dx<-50&&current<slides.length-1)show(current+1);
+  if(dx>50&&current>0)show(current-1);
+});
+function toggleFullscreen(){
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen()}else{document.exitFullscreen()}
+}
+function exportPDF(){window.print()}
+</script>
+</body>
+</html>

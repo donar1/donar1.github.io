@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的AI助手 | 搭建属于自己的智能体</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e27; --card: #141832;
+  --accent: #4da6ff; --accent2: #a78bfa; --green: #4ade80;
+  --yellow: #facc15; --purple: #a78bfa; --pink: #f472b6;
+  --text: #e2e8f0; --sub: #94a3b8; --radius: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.slide-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.slide { display: none; width: 100%; max-width: 1000px; animation: fadeIn 0.4s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 24px; background: rgba(20,24,50,0.9);
+  border-top: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
+}
+.nav-bar button {
+  padding: 8px 18px; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--text);
+  cursor: pointer; font-size: 14px; transition: all 0.2s;
+}
+.nav-bar button:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+.nav-bar button:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-indicator { color: var(--sub); font-size: 14px; min-width: 80px; text-align: center; }
+.progress-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+.cover-slide { text-align: center; }
+.cover-slide .icon-hero { font-size: 80px; margin-bottom: 16px; }
+.cover-slide h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--purple), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+.cover-slide .subtitle { font-size: 20px; color: var(--sub); margin-bottom: 24px; }
+.cover-slide .meta { font-size: 14px; color: var(--sub); }
+
+h2 { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+h2 .emoji { font-size: 36px; margin-right: 8px; }
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: var(--accent); }
+
+.card-grid { display: grid; gap: 16px; }
+.card-grid.two { grid-template-columns: 1fr 1fr; }
+.card-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06); transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .icon { font-size: 32px; margin-bottom: 10px; }
+.card h4 { font-size: 16px; margin-bottom: 6px; }
+.card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+.highlight-box {
+  background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(77,166,255,0.12));
+  border: 1px solid rgba(167,139,250,0.25);
+  border-radius: var(--radius); padding: 24px; text-align: center; margin: 16px 0;
+}
+.highlight-box p { font-size: 18px; }
+
+.chat-demo {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+  font-size: 13px; line-height: 1.8;
+}
+.chat-demo .line { margin-bottom: 6px; }
+.chat-demo .line.user { color: #4ade80; }
+.chat-demo .line.ai { color: var(--accent); }
+.chat-demo .line.persona { color: var(--purple); }
+.chat-demo .line.result { color: var(--yellow); }
+
+.step-list { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px 20px; border: 1px solid rgba(255,255,255,0.06);
+}
+.step .step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--purple); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; flex-shrink: 0;
+}
+.step p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.step strong { color: var(--text); }
+
+.agent-card {
+  background: var(--card); border-radius: var(--radius); padding: 24px;
+  border: 1px solid rgba(255,255,255,0.06); position: relative;
+}
+.agent-card .agent-hero { font-size: 48px; margin-bottom: 12px; }
+.agent-card h3 { font-size: 22px; margin-bottom: 8px; }
+.agent-card .ingredient { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.agent-card .ingredient span {
+  padding: 4px 10px; border-radius: 12px; font-size: 12px;
+  background: rgba(167,139,250,0.15); color: var(--purple);
+}
+
+.comparison {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
+}
+.comparison .vs { font-size: 24px; font-weight: 800; color: var(--purple); }
+.comparison .col {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.comparison .col.new { border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.05); }
+.comparison .col h4 { margin-bottom: 12px; font-size: 18px; }
+.comparison .col ul { list-style: none; font-size: 14px; color: var(--sub); line-height: 2; }
+.comparison .col ul li::before { content: "▸ "; color: var(--purple); }
+
+.recipe-box {
+  background: rgba(250,204,21,0.06); border: 1px dashed rgba(250,204,21,0.3);
+  border-radius: var(--radius); padding: 20px; margin: 16px 0;
+}
+.recipe-box h4 { color: var(--yellow); margin-bottom: 10px; }
+.recipe-box .items { display: flex; gap: 12px; flex-wrap: wrap; }
+.recipe-box .items span {
+  padding: 6px 14px; background: rgba(250,204,21,0.1);
+  border-radius: 8px; font-size: 14px;
+}
+
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.summary-item {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 12px;
+}
+.summary-item .check { font-size: 24px; }
+.summary-item span { font-size: 14px; }
+
+.teaser-box {
+  background: linear-gradient(135deg, rgba(77,166,255,0.1), rgba(74,222,128,0.1));
+  border: 2px solid rgba(74,222,128,0.3); border-radius: var(--radius);
+  padding: 20px; text-align: center; margin: 16px 0;
+}
+.teaser-box .arrow { font-size: 28px; color: var(--green); }
+.teaser-box p { font-size: 16px; margin-top: 8px; }
+
+@media (max-width: 768px) {
+  .card-grid.two, .card-grid.three { grid-template-columns: 1fr; }
+  .comparison { grid-template-columns: 1fr; }
+  .cover-slide h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+
+<!-- 第1页：封面 -->
+<div class="slide active cover-slide">
+  <div class="icon-hero">🤖</div>
+  <h1>我的AI助手</h1>
+  <div class="subtitle">搭建一个属于你自己的智能体</div>
+  <div class="meta">少儿机器人工程启蒙 · 课件3/4 | 从"用AI"到"造AI"</div>
+</div>
+
+<!-- 第2页：什么是智能体 -->
+<div class="slide">
+  <h2><span class="emoji">🧠</span>什么是智能体？</h2>
+  <div class="highlight-box">
+    <p>智能体 = 一个有专属身份、专属记忆、专属技能的AI</p>
+  </div>
+  <div class="card-grid three" style="margin-top:16px;">
+    <div class="card"><div class="icon">👤</div><h4>有身份</h4><p>你可以定义它是谁：老师、伙伴、助手、宠物</p></div>
+    <div class="card"><div class="icon">🧠</div><h4>有记忆</h4><p>记住你说过的话，知道你的喜好，越用越懂你</p></div>
+    <div class="card"><div class="icon">🔧</div><h4>有技能</h4><p>能写代码、能画画、能讲故事——你教它什么它会什么</p></div>
+  </div>
+</div>
+
+<!-- 第3页：智能体 vs 普通对话 -->
+<div class="slide">
+  <h2><span class="emoji">⚡</span>智能体 VS 普通聊天</h2>
+  <div class="comparison" style="margin-top:24px;">
+    <div class="col">
+      <h4>😐 普通对话</h4>
+      <ul><li>每次聊天都是"新的"</li><li>不记得你上次说了什么</li><li>回答千篇一律</li><li>没有自己的性格</li></ul>
+    </div>
+    <div class="vs">VS</div>
+    <div class="col new">
+      <h4>🤩 你的智能体</h4>
+      <ul><li>记得你们所有的聊天</li><li>知道你喜欢什么、讨厌什么</li><li>回答有专属风格</li><li>有名字、有人设、有态度</li></ul>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p>💡 就像养了一只电子宠物，但它比宠物聪明一万倍</p>
+  </div>
+</div>
+
+<!-- 第4页：智能体的配方 -->
+<div class="slide">
+  <h2><span class="emoji">🧪</span>智能体的"配方"</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🎭</div><h4>角色设定（人设）</h4><p>"你是一位耐心的物理老师，说话风趣，喜欢用比喻解释复杂概念"</p></div>
+    <div class="card"><div class="icon">📋</div><h4>指令（Prompt）</h4><p>"回答前先问学生理解了没有，每次最多讲一个知识点，举一个生活中的例子"</p></div>
+    <div class="card"><div class="icon">📚</div><h4>知识库（可选）</h4><p>上传教材、参考书、你写的笔记，AI就能基于这些内容回答问题</p></div>
+    <div class="card"><div class="icon">🔧</div><h4>技能（Tools）</h4><p>可以让它联网搜索、画图、写代码、翻译——给它装不同的"能力插件"</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>四个要素组合 → 你就创造了一个独一无二的AI</p>
+  </div>
+</div>
+
+<!-- 第5页：实战1-学习助手 -->
+<div class="slide">
+  <h2><span class="emoji">📚</span>实战1：搭建"学习助手"</h2>
+  <div class="chat-demo" style="margin-top:16px;">
+    <div class="line persona">🤖 <strong>智能体配方：</strong></div>
+    <div class="line persona">    你叫"小博"，是一位机器人老师。</div>
+    <div class="line persona">    你擅长把复杂的物理、数学概念讲得像故事一样有趣。</div>
+    <div class="line persona">    你总是用"想象一下……"开头，举一个生活中的例子。</div>
+    <div class="line persona">    学生答对了你会热烈表扬，答错了你会鼓励他们再试一次。</div>
+    <div style="margin:12px 0; border-bottom:1px dashed rgba(255,255,255,0.1);"></div>
+    <div class="line user">👧 <strong>我：</strong>小博，齿轮是怎么工作的？</div>
+    <div class="line ai">🤖 <strong>小博：</strong>想象一下，你和朋友面对面站着，</div>
+    <div class="line ai">    你往前走一步，朋友就往后退一步——齿轮就是这样，</div>
+    <div class="line ai">    一个齿推着另一个齿，把转动传过去！</div>
+    <div class="line ai">    大齿轮转一圈，小齿轮要转好几圈——就像你</div>
+    <div class="line ai">    骑自行车上坡时换小齿轮，蹬得快但省力！</div>
+    <div class="line ai">    🎉 你理解了吗？要不要试试搭一个齿轮模型？</div>
+  </div>
+</div>
+
+<!-- 第6页：实战2-故事大王 -->
+<div class="slide">
+  <h2><span class="emoji">📖</span>实战2：搭建"故事大王"</h2>
+  <div class="chat-demo" style="margin-top:16px;">
+    <div class="line persona">🤖 <strong>智能体配方：</strong></div>
+    <div class="line persona">    你叫"奇奇"，是一个来自童话星球的讲故事精灵。</div>
+    <div class="line persona">    每次讲故事你都会先问：主角是谁？在哪里？遇到什么问题？</div>
+    <div class="line persona">    然后你根据回答现场创作一个独一无二的冒险故事。</div>
+    <div class="line persona">    故事结尾总是"未完待续……"留给小朋友继续想象。</div>
+    <div style="margin:12px 0; border-bottom:1px dashed rgba(255,255,255,0.1);"></div>
+    <div class="line user">👦 <strong>我：</strong>奇奇，我要听故事！</div>
+    <div class="line ai">🤖 <strong>奇奇：</strong>好呀！今天的主角是谁呢？</div>
+    <div class="line user">👦 <strong>我：</strong>一只会飞的机器猫！</div>
+    <div class="line ai">🤖 <strong>奇奇：</strong>太酷了！它在哪冒险？</div>
+    <div class="line user">👦 <strong>我：</strong>在火星上的糖果工厂！</div>
+    <div class="line ai">🤖 <strong>奇奇：</strong>好！故事开始了——机器猫"螺丝"降落在</div>
+    <div class="line ai">    火星糖果工厂的屋顶上，它的尾巴'叮'的一声</div>
+    <div class="line ai">    弹出了螺丝刀……🍬🐱🚀</div>
+  </div>
+</div>
+
+<!-- 第7页：实战3-创意工坊 -->
+<div class="slide">
+  <h2><span class="emoji">🎮</span>实战3：搭建"创意工坊"</h2>
+  <div class="agent-card" style="margin-top:16px;">
+    <div class="agent-hero">🎨</div>
+    <h3>创意工坊 · "灵感"</h3>
+    <p style="color:var(--sub);font-size:14px;">一个专门帮你把想法变成现实的AI搭档</p>
+    <div class="ingredient" style="margin-top:12px;">
+      <span>🎭 人设：创意搭档</span>
+      <span>📋 指令：先问想法→出三个方案→选一个执行</span>
+      <span>🔧 技能：写代码+画图+3D+写作</span>
+    </div>
+  </div>
+  <div class="card-grid three" style="margin-top:16px;">
+    <div class="card"><div class="icon">🎮</div><h4>做游戏</h4><p>"我想做一个太空射击游戏"→智能体设计+编码</p></div>
+    <div class="card"><div class="icon">🖼️</div><h4>画插画</h4><p>"给我画的游戏画封面图"→智能体出图</p></div>
+    <div class="card"><div class="icon">📖</div><h4>写背景故事</h4><p>"给游戏写个世界观设定"→智能体长文</p></div>
+  </div>
+</div>
+
+<!-- 第8页：自由搭建 -->
+<div class="slide">
+  <h2><span class="emoji">🔨</span>轮到你了：搭建你的智能体</h2>
+  <div class="step-list" style="margin-top:20px;">
+    <div class="step"><div class="step-num">1</div><p><strong>给它起名字</strong> — 你想叫它什么？</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>设定人设</strong> — "你是……" 用一段话描述它的性格和角色</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>写指令</strong> — 告诉它具体怎么做、有什么规则</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>测试聊天</strong> — 跟它对话，看看它有没有按你的设定来</p></div>
+    <div class="step"><div class="step-num">5</div><p><strong>迭代改进</strong> — "不对，你应该更活泼一点" → 调整人设 → 再测试</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>🔥 这就是"教"机器——你正在做的事，和世界上最厉害的AI工程师一样！</p>
+  </div>
+</div>
+
+<!-- 第9页：智能体还能做什么 -->
+<div class="slide">
+  <h2><span class="emoji">🚀</span>智能体还能做什么？</h2>
+  <div class="card-grid three" style="margin-top:24px;">
+    <div class="card"><div class="icon">📅</div><h4>日程管家</h4><p>"提醒我每天下午4点练琴"</p></div>
+    <div class="card"><div class="icon">🔍</div><h4>研究助手</h4><p>"帮我查恐龙灭绝有几种说法，用表格对比"</p></div>
+    <div class="card"><div class="icon">🌍</div><h4>翻译官</h4><p>"帮我把这篇文章译成英文，保留幽默感"</p></div>
+    <div class="card"><div class="icon">🎵</div><h4>作曲伙伴</h4><p>"帮我写一首关于夏天的儿歌"</p></div>
+    <div class="card"><div class="icon">💻</div><h4>编程教练</h4><p>"帮我找这段代码哪里错了，不要直接给答案"</p></div>
+    <div class="card"><div class="icon">🎯</div><h4>陪练对手</h4><p>"跟我下一盘五子棋，你要认真下！"</p></div>
+  </div>
+</div>
+
+<!-- 第10页：给智能体加技能 -->
+<div class="slide">
+  <h2><span class="emoji">🔌</span>给智能体装上"超能力"</h2>
+  <div class="recipe-box" style="margin-top:20px;">
+    <h4>🧩 可选技能插件：</h4>
+    <div class="items">
+      <span>🌐 联网搜索</span><span>🖼️ AI画图</span><span>🎮 写代码</span>
+      <span>📊 做表格</span><span>🧮 算数学</span><span>📖 读文件</span>
+      <span>🔤 翻译</span><span>🎵 音乐</span><span>🧊 3D建模</span>
+    </div>
+  </div>
+  <div class="step-list" style="margin-top:16px;">
+    <div class="step"><div class="step-num">💡</div><p><strong>选择你需要的技能：</strong>你的智能体要干嘛？学习助手需要能读课本PDF，创意工坊需要能画图和写代码</p></div>
+    <div class="step"><div class="step-num">🔗</div><p><strong>把技能接上去：</strong>在WorkBuddy中告诉AI你要的技能，它会自动配置</p></div>
+    <div class="step"><div class="step-num">🧪</div><p><strong>测试：</strong>"小博，帮我读一下这个课本的第三章，然后出三道题考我"</p></div>
+  </div>
+</div>
+
+<!-- 第11页：智能体+机器人 -->
+<div class="slide">
+  <h2><span class="emoji">🤖</span>智能体 + 机器人 = ？</h2>
+  <div class="teaser-box" style="margin-top:20px;">
+    <p style="font-size:22px;">🧠 智能体（AI大脑）+ 🦾 机器人（机械身体）= 🤖 活的机器人</p>
+  </div>
+  <div class="card-grid two" style="margin-top:16px;">
+    <div class="card"><div class="icon">🧠</div><h4>AI大脑</h4><p>你刚才搭建的智能体<br>能思考、能对话、能决策</p></div>
+    <div class="card"><div class="icon">🚗</div><h4>机械身体</h4><p>用你手边的教具<br>搭出小车、机械臂、旋转木马</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>下一步：让AI大脑指挥机械身体动起来！</p>
+    <p style="font-size:16px;color:var(--green);margin-top:8px;">
+      👉 "WorkBuddy，让电动车前进3秒，然后右转"
+    </p>
+  </div>
+</div>
+
+<!-- 第12页：作品展示 -->
+<div class="slide">
+  <h2><span class="emoji">🏆</span>你的智能体大展</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">🎤</div><p><strong>介绍你的智能体：</strong>它叫什么名字？你给它设定了什么性格？</p></div>
+    <div class="step"><div class="step-num">💬</div><p><strong>展示一次对话：</strong>把最有意思的一轮对话演示给同学们看</p></div>
+    <div class="step"><div class="step-num">🔧</div><p><strong>分享搭建技巧：</strong>你是怎么让人设更精准的？改了哪些地方？</p></div>
+    <div class="step"><div class="step-num">🎯</div><p><strong>现场挑战：</strong>让同学给你的智能体出难题，看它能不能接住！</p></div>
+  </div>
+</div>
+
+<!-- 第13页：搭建心得 -->
+<div class="slide">
+  <h2><span class="emoji">💎</span>智能体搭建心得</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🎯</div><h4>人设越具体越好</h4><p>"你是老师"太模糊<br>"你是一位幽默的物理老师，喜欢用比喻，每次只讲一个知识点"——这才有效</p></div>
+    <div class="card"><div class="icon">🔄</div><h4>不断调试</h4><p>第一次搭出来的智能体可能不够好——没关系！改人设、改指令，多试几次就完美了</p></div>
+    <div class="card"><div class="icon">🧪</div><h4>先小再大</h4><p>别一上来就要"全能的"——先做一个"只会讲齿轮故事的小博"，再慢慢加能力</p></div>
+    <div class="card"><div class="icon">🎉</div><h4>分享出去</h4><p>你搭的智能体可以给同学用、给爸妈用——这就是"做产品"的雏形</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>🌟 你刚刚完成了从"AI使用者"到"AI创造者"的飞跃！</p>
+  </div>
+</div>
+
+<!-- 第14页：总结+预告 -->
+<div class="slide">
+  <h2><span class="emoji">✅</span>今天你做到了！</h2>
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="summary-item"><span class="check">🧠</span><span>理解了智能体 = 身份+记忆+技能</span></div>
+    <div class="summary-item"><span class="check">📋</span><span>掌握了智能体的四大配方要素</span></div>
+    <div class="summary-item"><span class="check">🔨</span><span>亲手搭建了一个专属AI助手</span></div>
+    <div class="summary-item"><span class="check">✍️</span><span>学会了写Prompt（指令）来"教"AI</span></div>
+    <div class="summary-item"><span class="check">🔄</span><span>体验了迭代调试的工程思维</span></div>
+    <div class="summary-item"><span class="check">🚀</span><span>从"用AI"进阶到了"造AI"</span></div>
+  </div>
+  <div class="highlight-box" style="margin-top:20px;">
+    <p style="font-size:20px;">下一节课：AI的机械身体 —— 让AI大脑指挥机器人动起来！🦾🤖</p>
+  </div>
+</div>
+
+</div><!-- end slide-container -->
+
+<div class="nav-bar">
+  <button id="btn-prev" onclick="goSlide(-1)">◀ 上一页</button>
+  <div class="page-indicator" id="page-ind">1 / 14</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:7.1%;"></div></div>
+  <button id="btn-next" onclick="goSlide(1)">下一页 ▶</button>
+  <button style="margin-left:20px;background:var(--accent);color:#000;border:none;font-weight:600;" onclick="exportPPTX()">📥 导出PPTX</button>
+  <button onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const indicator = document.getElementById('page-ind');
+const progressFill = document.getElementById('progress-fill');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+
+function goSlide(dir) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, current + dir));
+  slides[current].classList.add('active');
+  indicator.textContent = `${current + 1} / ${total}`;
+  progressFill.style.width = `${((current + 1) / total) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(-1); }
+  if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); toggleFullscreen(); }
+});
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) goSlide(diff > 0 ? 1 : -1);
+});
+function exportPPTX() { alert('PPTX导出功能即将上线！\n\n可使用浏览器打印功能导出PDF：按 Ctrl+P → 另存为PDF'); }
+btnPrev.disabled = true;
+</script>
+
+</body>
+</html>

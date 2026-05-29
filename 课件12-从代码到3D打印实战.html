@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课件12 - 从代码到3D打印实战</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','Segoe UI',sans-serif;background:#0a0a1a;color:#e0e0e0;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.slide-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.slide{max-width:1100px;width:100%;max-height:90vh;display:none;flex-direction:column;gap:20px;animation:fadeIn .4s}
+.slide.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:2.2em;background:linear-gradient(135deg,#22c55e,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+h2{font-size:1.5em;color:#22c55e;border-left:4px solid #06b6d4;padding-left:14px;margin-bottom:6px}
+p{font-size:1.05em;line-height:1.7;color:#a7f3d0}
+.code-box{background:#052e16;border:1px solid #15803d;border-radius:12px;padding:16px 20px;font-family:'Consolas','Courier New',monospace;font-size:0.92em;color:#86efac;line-height:1.5;white-space:pre-wrap;overflow-x:auto}
+.highlight{color:#22d3ee;font-weight:bold}
+.tag{display:inline-block;background:#15803d;color:#bbf7d0;padding:3px 12px;border-radius:20px;font-size:0.8em;margin:2px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.card{flex:1;min-width:200px;background:#052e16;border:1px solid #166534;border-radius:14px;padding:18px}
+.card h3{color:#22d3ee;font-size:1.1em;margin-bottom:8px}
+.card p{font-size:0.9em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.step-num{background:#22c55e;color:#052e16;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.nav-bar{background:#111133;padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:15px;border-top:1px solid #1e1b4b}
+.nav-bar button{background:#312e81;color:#c4b5fd;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.95em;transition:all .2s}
+.nav-bar button:hover{background:#4c1d95}
+.nav-bar .page-num{color:#a78bfa;font-size:0.95em;min-width:80px;text-align:center}
+.fullscreen-btn{background:#22c55e!important;color:#052e16!important}
+.exercise{background:#041a0a;border:2px dashed #22c55e;border-radius:14px;padding:18px;margin-top:10px}
+.exercise h3{color:#22d3ee}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:16px;background:#052e16;border-radius:14px;margin:10px 0}
+.flow-item{background:#166534;padding:12px 18px;border-radius:10px;text-align:center;font-weight:bold;min-width:100px}
+.flow-arrow{font-size:1.5em;color:#22c55e}
+</style>
+</head>
+<body>
+
+<div class="slide-area">
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-slide="1">
+<h1>🖨 从代码到3D打印</h1>
+<h2 style="border:none;text-align:center;color:#22c55e">完整实战：写代码 → 出模型 → 打印实物</h2>
+<div style="text-align:center;font-size:1.1em;color:#a7f3d0;margin-top:10px">
+<p>课件12 · 少儿机器人工程启蒙 · AI指挥官系列</p>
+<p style="margin-top:6px;font-size:0.85em;color:#4ade80">适用年龄：10-15岁 | 时长：90分钟 | 前置：课件10+11</p>
+<div style="margin-top:30px">
+  <span class="tag">🖨 3D打印</span>
+  <span class="tag">📦 STL</span>
+  <span class="tag">🔪 切片</span>
+  <span class="tag">🎨 实战</span>
+  <span class="tag">🏆 竞赛</span>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 2: 工作流 -->
+<div class="slide" data-slide="2">
+<h1>🗺 完整工作流</h1>
+<div class="flow">
+  <div class="flow-item" style="background:#15803d">💡<br>想法</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item">💻<br>写代码</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item" style="background:#0891b2">👁<br>预览</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item">📦<br>导出STL</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item" style="background:#0891b2">🔪<br>切片</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item">🖨<br>打印</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item" style="background:#15803d">🎁<br>实物!</div>
+</div>
+<div style="text-align:center;margin-top:12px">
+  <p><span class="highlight">每一步我们都要走一遍</span></p>
+  <p style="font-size:0.9em">今天重点：用「积木3D编程工坊」完成前三步 + 了解后三步</p>
+</div>
+</div>
+
+<!-- SLIDE 3: 项目介绍 -->
+<div class="slide" data-slide="3">
+<h1>🏗 今日项目：个性化桌面名片座</h1>
+<div class="grid2">
+  <div>
+    <div class="card"><h3>📋 设计要求</h3>
+      <p>✅ 底座：50×30×5mm 的长方体</p>
+      <p>✅ 卡槽：宽2mm，深15mm</p>
+      <p>✅ 装饰：自己的名字或图案</p>
+      <p>✅ 尺寸不超过60×40×30mm</p>
+      <p>✅ 可以3D打印</p>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <p style="font-size:4em">🪧</p>
+    <p>底座 + 卡槽 + 装饰</p>
+    <p style="color:#4ade80">用我们学过的所有命令</p>
+    <p style="font-size:0.85em">cube + translate + color</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 4: 步骤1 -->
+<div class="slide" data-slide="4">
+<h1>📝 第一步：写代码 (底座)</h1>
+<div class="grid2">
+  <div class="code-box">// 1. 底座 — 50×30×5mm
+color(0.2, 0.3, 0.4) {
+  translate(0, 2.5, 0) {
+    cube(50, 5, 30)
+  }
+}
+
+// 2. 立柱 — 支撑名片
+color(0.3, 0.4, 0.5) {
+  translate(0, 15, 0) {
+    cube(45, 20, 3)
+  }
+}</div>
+  <div>
+    <p>1️⃣ 先创建底座</p>
+    <p>2️⃣ 再加立柱</p>
+    <p>3️⃣ 运行预览</p>
+    <p style="margin-top:10px;color:#22d3ee">⚠ 注意单位：所有数字都是<strong>毫米</strong></p>
+    <p style="font-size:0.85em;color:#888">真实3D打印机按毫米打印</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 5: 卡槽 -->
+<div class="slide" data-slide="5">
+<h1>🔪 第二步：加卡槽</h1>
+<div class="grid2">
+  <div class="code-box">// 卡槽 — 在立柱上方开个槽
+// 用 translate 精确定位
+color(0.1, 0.1, 0.15) {
+  translate(0, 18, 0) {
+    // 细长的凹槽
+    cube(40, 5, 2.5)
+  }
+}
+
+// 或者：在底座前面放挡条
+color(0.3, 0.4, 0.5) {
+  translate(0, 8, -12) {
+    cube(46, 8, 3)
+  }
+}</div>
+  <div style="text-align:center;padding:20px">
+    <p>卡槽的关键：</p>
+    <p>📍 <span class="highlight">精确的 translate 位置</span></p>
+    <p>📏 宽度>名片厚度（预留余量）</p>
+    <p>🎯 多次调整直到合适</p>
+    <p style="margin-top:10px;color:#22d3ee">这就是迭代设计！</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 6: 装饰 -->
+<div class="slide" data-slide="6">
+<h1>🎨 第三步：添加装饰和个性</h1>
+<div class="code-box">// 装饰1：底座上的小球点缀
+color(0.9, 0.7, 0.1) {
+  translate(-20, 6, 10) { sphere(2) }   // 左上
+  translate(20, 6, 10) { sphere(2) }    // 右上
+  translate(-20, 6, -10) { sphere(2) }  // 左下
+  translate(20, 6, -10) { sphere(2) }   // 右下
+}
+
+// 装饰2：立柱上的文字图案
+// (用小立方体拼出字母)
+// 例如 "T" — 横线+竖线
+color(0.9, 0.3, 0.1) {
+  translate(0, 22, 2) {
+    cube(12, 1.5, 0.5)     // 横
+    translate(4, -5, 0) {
+      cube(2, 6, 0.5)       // 竖
+    }
+  }
+}</div>
+</div>
+
+<!-- SLIDE 7: 导出 -->
+<div class="slide" data-slide="7">
+<h1>📦 第四步：导出STL文件</h1>
+<div class="step"><div class="step-num">1</div><div><strong>在工坊中点击 📥 导出STL</strong><br>浏览器会自动下载 .stl 文件</div></div>
+<div class="step"><div class="step-num">2</div><div><strong>STL文件是什么？</strong><br>3D模型的标准格式，由三角形面片组成<br>所有3D打印机都认识STL</div></div>
+<div class="step"><div class="step-num">3</div><div><strong>检查文件大小</strong><br>太小(＜10KB)可能有误<br>正常模型通常 50KB-5MB</div></div>
+<div class="step"><div class="step-num">4</div><div><strong>可以用在线工具预览</strong><br>viewstl.com 或 3dviewer.net<br>直接拖入STL文件查看</div></div>
+<div style="background:#052e16;border-radius:14px;padding:16px;margin-top:12px;text-align:center">
+<p><span class="highlight">STL = Standard Triangle Language</span></p>
+<p style="font-size:0.85em">用成千上万个三角形来"拼"出3D模型</p>
+</div>
+</div>
+
+<!-- SLIDE 8: 切片 -->
+<div class="slide" data-slide="8">
+<h1>🔪 第五步：切片软件 (Slicer)</h1>
+<h2>切片 = 把3D模型"切"成一层层的打印路径</h2>
+<div class="row">
+  <div class="card"><h3>🔧 Cura</h3><p>免费、入门友好<br>Ultimaker出品<br>支持大多数打印机</p></div>
+  <div class="card"><h3>🔧 OrcaSlicer</h3><p>开源、功能强大<br>Bambu/拓竹优化<br>校准工具丰富</p></div>
+  <div class="card"><h3>🔧 Bambu Studio</h3><p>拓竹官方切片<br>一键打印<br>模型修复功能</p></div>
+</div>
+<div style="margin-top:12px;background:#052e16;border-radius:14px;padding:16px">
+<p><span class="highlight">切片做的事：</span></p>
+<p>📐 设置层高（0.1-0.3mm） | 🔩 填充密度（10-20%） | 🌡 温度（200°C PLA） | ⚡ 速度（50mm/s）</p>
+</div>
+</div>
+
+<!-- SLIDE 9: 打印 -->
+<div class="slide" data-slide="9">
+<h1>🖨 第六步：3D打印</h1>
+<div class="grid2">
+  <div>
+    <h2>打印前检查清单</h2>
+    <div class="step"><div class="step-num">✓</div><div>底板已调平</div></div>
+    <div class="step"><div class="step-num">✓</div><div>耗材充足（PLA最常用）</div></div>
+    <div class="step"><div class="step-num">✓</div><div>模型在切片中正常显示</div></div>
+    <div class="step"><div class="step-num">✓</div><div>预估时间可接受</div></div>
+    <div class="step"><div class="step-num">✓</div><div>第一层粘附良好</div></div>
+  </div>
+  <div>
+    <h2>常见材料</h2>
+    <table>
+      <tr><th>材料</th><th>特点</th><th>难度</th></tr>
+      <tr><td>PLA</td><td>易打、环保</td><td>★☆☆</td></tr>
+      <tr><td>PETG</td><td>坚固、耐热</td><td>★★☆</td></tr>
+      <tr><td>TPU</td><td>弹性、柔软</td><td>★★★</td></tr>
+    </table>
+    <p style="color:#22d3ee;margin-top:8px">推荐：PLA 白色/灰色，最容易上手</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 10: 迭代 -->
+<div class="slide" data-slide="10">
+<h1>♻ 迭代循环：工程师的核心技能</h1>
+<div style="text-align:center">
+  <div class="flow">
+    <div class="flow-item">设计<br>(代码)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">打印<br>(实物)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item" style="background:#0891b2">测试<br>(验证)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">改进<br>(修改)</div>
+    <div class="flow-arrow">↩</div>
+  </div>
+  <p style="margin-top:16px;color:#a7f3d0">一次不行？再来一次。这就是<span class="highlight">快速迭代</span>。</p>
+</div>
+<div class="grid2" style="margin-top:12px">
+  <div class="card"><h3>📐 尺寸不准？</h3><p>改代码里的数字→重新导出→再打一次。10分钟搞定。</p></div>
+  <div class="card"><h3>💪 不够结实？</h3><p>增加壁厚→切片里调填充→再打。结构更牢固。</p></div>
+  <div class="card"><h3>🎨 不好看？</h3><p>调整比例→加装饰→换材料。直到满意为止。</p></div>
+</div>
+</div>
+
+<!-- SLIDE 11: 竞赛 -->
+<div class="slide" data-slide="11">
+<h1>🏆 综合实战：设计一个3D打印部件</h1>
+<h2>任选一题，走完整流程</h2>
+<div class="row">
+  <div class="card exercise" style="border-color:#22c55e">
+    <h3>⭐ 手机支架</h3>
+    <p>设计一个手机桌面支架<br>要求：倾斜角度合适<br>底部稳定不翻倒<br>尺寸适配常见手机</p>
+  </div>
+  <div class="card exercise" style="border-color:#22d3ee">
+    <h3>⭐⭐ 零件盒</h3>
+    <p>设计一个分类零件盒<br>要求：至少3个格子<br>每格可放不同螺丝<br>盒子之间可拼接</p>
+  </div>
+  <div class="card exercise" style="border-color:#22c55e">
+    <h3>⭐⭐⭐ 机器人零件</h3>
+    <p>设计一个机器人结构件<br>要求：有安装孔<br>可连接电机/舵机<br>适配你的教具套件</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 12: 竞赛流程 -->
+<div class="slide" data-slide="12">
+<h1>🏅 竞赛评分标准</h1>
+<table>
+  <tr><th>评分项</th><th>权重</th><th>说明</th></tr>
+  <tr><td>🎯 功能完整</td><td>30%</td><td>是否满足设计要求，能不能用</td></tr>
+  <tr><td>📐 尺寸精度</td><td>25%</td><td>打印出来尺寸是否准确</td></tr>
+  <tr><td>🎨 设计创意</td><td>20%</td><td>有没有独特的设计想法</td></tr>
+  <tr><td>⚡ 打印效率</td><td>15%</td><td>材料用量、打印时间合理</td></tr>
+  <tr><td>📝 代码质量</td><td>10%</td><td>代码是否清晰、有注释、参数化</td></tr>
+</table>
+<div style="text-align:center;margin-top:12px;color:#22d3ee">
+<p>提交：<strong>STL文件 + 代码 + 实物照片</strong></p>
+</div>
+</div>
+
+<!-- SLIDE 13: 故障排除 -->
+<div class="slide" data-slide="13">
+<h1>🔧 常见问题排查</h1>
+<div class="row">
+  <div class="card"><h3>❌ 模型不显示</h3><p>检查括号 {} 是否成对<br>检查命令拼写是否正确<br>点"立方体"示例先测试</p></div>
+  <div class="card"><h3>❌ 形状位置不对</h3><p>translate 参数调反了<br>记住 X=左右 Y=上下 Z=前后<br>逐步调小数字验证</p></div>
+  <div class="card"><h3>❌ STL无法切片</h3><p>模型可能有破面<br>用3D Builder修复<br>或在线工具修复STL</p></div>
+</div>
+<div class="row" style="margin-top:8px">
+  <div class="card"><h3>❌ 打印失败</h3><p>底板没调平<br>温度不合适 (PLA: 200°C)<br>第一层速度太快</p></div>
+  <div class="card"><h3>❌ 打印尺寸不对</h3><p>代码单位和切片单位不一致<br>确认都是mm<br>在切片中检查模型尺寸</p></div>
+  <div class="card"><h3>💡 调试技巧</h3><p>先打一个小测试件<br>逐步放大到完整尺寸<br>用"缩放"快速测试比例</p></div>
+</div>
+</div>
+
+<!-- SLIDE 14: 回顾 -->
+<div class="slide" data-slide="14">
+<h1>📚 三课总结 & 前进方向</h1>
+<div class="row">
+  <div class="card"><h3>课件10</h3><p>🧊 积木入门<br>cube/sphere/cylinder<br>translate/color<br>3D坐标系</p></div>
+  <div class="card"><h3>课件11</h3><p>🧮 数学魔法<br>rotate/scale<br>参数化设计<br>环形阵列</p></div>
+  <div class="card"><h3>课件12</h3><p>🖨 打印实战<br>完整工作流<br>STL导出<br>切片→打印</p></div>
+  <div class="card"><h3>🔮 进阶方向</h3><p>OpenSCAD/CadQuery<br>BlocksCAD图形编程<br>AI生成3D模型<br>机器人零件库</p></div>
+</div>
+<div style="text-align:center;margin-top:16px;padding:16px;background:#052e16;border-radius:14px">
+<p style="font-size:1.3em;color:#a7f3d0">你已经学会了<span class="highlight">从想法到实物</span>的完整链路</p>
+<p style="color:#4ade80">这就是工程师改变世界的方式！🚀</p>
+</div>
+</div>
+
+</div>
+
+<div class="nav-bar">
+  <button onclick="prevSlide()">◀ 上一页</button>
+  <span class="page-num" id="pageNum">1 / 14</span>
+  <button onclick="nextSlide()">下一页 ▶</button>
+  <button class="fullscreen-btn" onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+function showSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (n + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  document.getElementById('pageNum').textContent = (currentSlide+1) + ' / ' + slides.length;
+}
+function nextSlide() { showSlide(currentSlide+1); }
+function prevSlide() { showSlide(currentSlide-1); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') {e.preventDefault();nextSlide();}
+  else if(e.key==='ArrowLeft') {e.preventDefault();prevSlide();}
+  else if(e.key==='f'||e.key==='F') {e.preventDefault();toggleFullscreen();}
+});
+</script>
+</body>
+</html>

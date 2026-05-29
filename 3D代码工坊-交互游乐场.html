@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>积木3D编程工坊 - Block3D Lab</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#1a1a2e;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+header{background:#16213e;color:#e94560;padding:10px 20px;display:flex;align-items:center;gap:15px;z-index:10}
+header h1{font-size:1.3em;font-weight:700}
+header .badge{background:#e94560;color:white;padding:3px 10px;border-radius:12px;font-size:0.75em}
+.toolbar{display:flex;gap:8px;margin-left:auto}
+.toolbar button{background:#0f3460;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:0.85em;transition:all .2s}
+.toolbar button:hover{background:#e94560;transform:translateY(-1px)}
+.toolbar button.run{background:#e94560;font-weight:bold}
+.main{display:flex;flex:1;overflow:hidden}
+.panel{display:flex;flex-direction:column}
+.left{width:45%;border-right:2px solid #0f3460}
+.right{width:55%}
+.panel-header{background:#16213e;color:#fff;padding:8px 15px;font-size:0.9em;display:flex;align-items:center;gap:8px;border-bottom:1px solid #0f3460}
+.panel-header .dot{width:10px;height:10px;border-radius:50%;background:#e94560}
+.blocks-palette{background:#16213e;padding:10px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #0f3460}
+.block-chip{background:#0f3460;color:#e94560;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:0.82em;font-family:'Consolas','Courier New',monospace;transition:all .2s;border:1px solid transparent;user-select:none}
+.block-chip:hover{background:#1a1a4e;border-color:#e94560;transform:scale(1.05)}
+.block-chip.pressed{background:#e94560;color:white}
+.code-area{flex:1;position:relative}
+#codeEditor{width:100%;height:100%;background:#0a0a1a;color:#e0e0e0;border:none;padding:15px;font-family:'Consolas','Courier New',monospace;font-size:0.9em;resize:none;outline:none;line-height:1.6;tab-size:2}
+#codeEditor::placeholder{color:#444}
+#viewer3d{flex:1;background:linear-gradient(135deg,#1a1a3e,#0a0a1a)}
+#errorMsg{background:#3a0a0a;color:#ff6b6b;padding:8px 15px;font-size:0.8em;display:none}
+#infoBar{background:#16213e;color:#aaa;padding:6px 15px;font-size:0.75em;display:flex;justify-content:space-between}
+.help-tip{color:#e94560;text-decoration:underline;cursor:pointer;margin-left:8px}
+@media(max-width:800px){.main{flex-direction:column}.left,.right{width:100%;height:50%}}
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:1.5em">🧊</span>
+  <h1>积木3D编程工坊</h1>
+  <span class="badge">10-15岁</span>
+  <div class="toolbar">
+    <button onclick="loadExample(1)">📦 立方体</button>
+    <button onclick="loadExample(2)">⛄ 雪人</button>
+    <button onclick="loadExample(3)">🏠 小房子</button>
+    <button onclick="loadExample(4)">⚙️ 齿轮</button>
+    <button class="run" onclick="runCode()">▶ 运行</button>
+    <button onclick="exportSTL()">📥 导出STL</button>
+  </div>
+</header>
+<div class="main">
+  <div class="panel left">
+    <div class="panel-header"><span class="dot"></span> 代码编辑器 <span class="help-tip" onclick="showHelp()">[命令参考]</span></div>
+    <div class="blocks-palette" id="blockPalette">
+      <div class="block-chip" draggable="true" onclick="insertBlock('cube(10,10,10)')">cube</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('sphere(5)')">sphere</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('cylinder(3,10)')">cylinder</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('translate(0,0,0)')">translate</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('rotate(0,0,45)')">rotate</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('color(1,0,0)')">color</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('scale(2,1,1)')">scale</div>
+      <div class="block-chip" draggable="true" onclick="insertBlock('group()')">group</div>
+    </div>
+    <div class="code-area">
+      <textarea id="codeEditor" placeholder="在这里输入3D建模代码...&#10;&#10;试试点击上面的彩色积木 🧊&#10;然后点 ▶ 运行 看效果！" spellcheck="false">// 🧊 我的第一个3D模型
+// 点击上方积木添加，或直接写代码
+
+// 画一个红色底座
+color(0.9, 0.2, 0.2) {
+  cube(20, 2, 20)
+}
+
+// 上面放一个蓝色方块
+color(0.2, 0.4, 0.9) {
+  translate(0, 6, 0) {
+    cube(8, 8, 8)
+  }
+}
+
+// 再放一个球
+color(0.9, 0.7, 0.1) {
+  translate(0, 12, 0) {
+    sphere(4)
+  }
+}</textarea>
+    </div>
+    <div id="errorMsg"></div>
+    <div id="infoBar">
+      <span id="shapeCount">模型数: 0</span>
+      <span id="fpsCounter">FPS: --</span>
+    </div>
+  </div>
+  <div class="panel right">
+    <div class="panel-header"><span class="dot" style="background:#00d2ff"></span> 3D 预览 <span style="color:#888;margin-left:10px;font-size:0.8em">🖱 拖拽旋转 | 滚轮缩放 | 右键平移</span></div>
+    <div id="viewer3d"></div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+// Scene setup
+const container = document.getElementById('viewer3d');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1a2e);
+
+const camera = new THREE.PerspectiveCamera(50, container.clientWidth/container.clientHeight, 1, 200);
+camera.position.set(25, 20, 30);
+camera.lookAt(0, 5, 0);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 5, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.update();
+
+// Grid
+const grid = new THREE.GridHelper(30, 30, 0x333366, 0x1a1a3e);
+scene.add(grid);
+
+// Axis helper
+const axes = new THREE.AxesHelper(15);
+scene.add(axes);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0x404060, 2);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 3);
+dirLight.position.set(20, 30, 10);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+const d = 20;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+scene.add(dirLight);
+
+let currentGroup = new THREE.Group();
+scene.add(currentGroup);
+
+// Animation
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  document.getElementById('fpsCounter').textContent = 'FPS: ' + Math.round(1 / (performance.now() - (animate._lastTime || performance.now())) * 1000);
+  animate._lastTime = performance.now();
+}
+animate();
+
+// Parse and execute code
+function parseCode(code) {
+  // Remove comments
+  code = code.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  
+  const shapes = [];
+  let pos = 0;
+  let currentColor = null;
+  let currentTransform = {tx:0, ty:0, tz:0, rx:0, ry:0, rz:0, sx:1, sy:1, sz:1};
+  
+  function skipWS() {
+    while (pos < code.length && /\s/.test(code[pos])) pos++;
+  }
+  
+  function parseNumber() {
+    skipWS();
+    let num = '';
+    if (code[pos] === '-') { num += '-'; pos++; }
+    while (pos < code.length && /[\d.]/.test(code[pos])) { num += code[pos]; pos++; }
+    return parseFloat(num);
+  }
+  
+  function expect(ch) {
+    skipWS();
+    if (code[pos] === ch) { pos++; return true; }
+    return false;
+  }
+  
+  function parseArgs(count) {
+    expect('(');
+    const args = [];
+    for (let i = 0; i < count; i++) {
+      args.push(parseNumber());
+      if (i < count - 1) expect(',');
+    }
+    expect(')');
+    return args;
+  }
+  
+  function parseBlock(outerTransform, outerColor) {
+    skipWS();
+    if (pos >= code.length) return;
+    
+    let transform = {...outerTransform};
+    let color = outerColor;
+    
+    // Check for transform/color blocks
+    while (pos < code.length) {
+      skipWS();
+      const remaining = code.substring(pos);
+      
+      if (remaining.startsWith('translate')) {
+        pos += 9;
+        const [x,y,z] = parseArgs(3);
+        transform = {...transform, tx: transform.tx + x, ty: transform.ty + y, tz: transform.tz + z};
+        expect('{');
+      } else if (remaining.startsWith('rotate')) {
+        pos += 6;
+        const [x,y,z] = parseArgs(3);
+        transform = {...transform, rx: transform.rx + x, ry: transform.ry + y, rz: transform.rz + z};
+        expect('{');
+      } else if (remaining.startsWith('scale')) {
+        pos += 5;
+        const [x,y,z] = parseArgs(3);
+        transform = {...transform, sx: transform.sx * x, sy: transform.sy * y, sz: transform.sz * z};
+        expect('{');
+      } else if (remaining.startsWith('color')) {
+        pos += 5;
+        const [r,g,b] = parseArgs(3);
+        color = new THREE.Color(r, g, b);
+        expect('{');
+      } else if (remaining.startsWith('group')) {
+        pos += 5;
+        expect('('); expect(')');
+        expect('{');
+        // parse blocks inside group with same transform
+        parseBlocksUntilClose(transform, color);
+      } else {
+        break;
+      }
+    }
+    
+    // Parse shape
+    skipWS();
+    if (pos >= code.length) return;
+    
+    const remaining = code.substring(pos);
+    let shapeCreated = false;
+    
+    if (remaining.startsWith('cube')) {
+      pos += 4;
+      const [w,h,d] = parseArgs(3);
+      const geo = new THREE.BoxGeometry(w,h,d);
+      const mat = new THREE.MeshStandardMaterial({color: color || 0x4a90d9, roughness:0.4, metalness:0.1});
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      applyTransform(mesh, transform);
+      shapes.push(mesh);
+      shapeCreated = true;
+    } else if (remaining.startsWith('sphere')) {
+      pos += 6;
+      const [r] = parseArgs(1);
+      const geo = new THREE.SphereGeometry(r, 32, 32);
+      const mat = new THREE.MeshStandardMaterial({color: color || 0x4a90d9, roughness:0.3, metalness:0.1});
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      applyTransform(mesh, transform);
+      shapes.push(mesh);
+      shapeCreated = true;
+    } else if (remaining.startsWith('cylinder')) {
+      pos += 8;
+      const [r,h] = parseArgs(2);
+      const geo = new THREE.CylinderGeometry(r, r, h, 32);
+      const mat = new THREE.MeshStandardMaterial({color: color || 0x4a90d9, roughness:0.4, metalness:0.2});
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      applyTransform(mesh, transform);
+      shapes.push(mesh);
+      shapeCreated = true;
+    }
+    
+    // Close any transform/color braces
+    while (shapeCreated && pos < code.length && expect('}')) {
+      // Close braces for nested blocks
+    }
+  }
+  
+  function parseBlocksUntilClose(outerTransform, outerColor) {
+    let depth = 1;
+    while (pos < code.length && depth > 0) {
+      skipWS();
+      if (code[pos] === '}') { pos++; depth--; continue; }
+      parseBlock(outerTransform, outerColor);
+    }
+  }
+  
+  function applyTransform(mesh, t) {
+    mesh.position.set(t.tx, t.ty, t.tz);
+    mesh.rotation.set(
+      THREE.MathUtils.degToRad(t.rx),
+      THREE.MathUtils.degToRad(t.ry),
+      THREE.MathUtils.degToRad(t.rz)
+    );
+    mesh.scale.set(t.sx, t.sy, t.sz);
+  }
+  
+  while (pos < code.length) {
+    skipWS();
+    if (pos >= code.length) break;
+    if (code[pos] === '}') { pos++; continue; }
+    parseBlock({tx:0,ty:0,tz:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1}, null);
+  }
+  
+  return shapes;
+}
+
+window.runCode = function() {
+  const code = document.getElementById('codeEditor').value;
+  const errorDiv = document.getElementById('errorMsg');
+  errorDiv.style.display = 'none';
+  
+  try {
+    // Clear old shapes
+    while(currentGroup.children.length > 0) {
+      currentGroup.remove(currentGroup.children[0]);
+    }
+    
+    const shapes = parseCode(code);
+    shapes.forEach(s => currentGroup.add(s));
+    
+    document.getElementById('shapeCount').textContent = '模型数: ' + shapes.length;
+    if (shapes.length === 0) {
+      errorDiv.textContent = '⚠️ 没有找到3D模型。试试点击上面的积木块！';
+      errorDiv.style.display = 'block';
+    }
+  } catch(e) {
+    errorDiv.textContent = '❌ 错误: ' + e.message;
+    errorDiv.style.display = 'block';
+  }
+};
+
+window.exportSTL = function() {
+  const exporter = new STLExporter();
+  const stlString = exporter.parse(currentGroup, {binary: false});
+  const blob = new Blob([stlString], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '我的3D模型.stl';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+// Make functions global
+window.scene = scene;
+window.camera = camera;
+window.controls = controls;
+</script>
+
+<script>
+function insertBlock(code) {
+  const editor = document.getElementById('codeEditor');
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const text = editor.value;
+  editor.value = text.substring(0, start) + code + text.substring(end);
+  editor.focus();
+  editor.setSelectionRange(start + code.length, start + code.length);
+}
+
+function loadExample(n) {
+  const examples = {
+    1: `// 示例1：彩色立方体
+color(0.9, 0.2, 0.2) {
+  cube(10, 10, 10)
+}`,
+    2: `// 示例2：雪人 ☃
+// 身体（从下到上）
+color(0.95, 0.95, 0.95) {
+  translate(0, 3, 0) { sphere(6) }
+  translate(0, 11, 0) { sphere(4.5) }
+  translate(0, 17, 0) { sphere(3) }
+}
+// 鼻子（橙色胡萝卜）
+color(1, 0.5, 0) {
+  translate(0, 17, 2.5) { cylinder(0.3, 2.5) }
+}
+// 纽扣
+color(0.1, 0.1, 0.1) {
+  translate(0, 12, 4) { sphere(0.5) }
+  translate(0, 9, 4.5) { sphere(0.5) }
+  translate(0, 6, 4.8) { sphere(0.5) }
+}
+// 眼睛
+color(0, 0, 0) {
+  translate(-1, 17.5, 2.7) { sphere(0.4) }
+  translate(1, 17.5, 2.7) { sphere(0.4) }
+}`,
+    3: `// 示例3：小房子 🏠
+// 地基
+color(0.7, 0.7, 0.7) {
+  cube(10, 0.5, 8)
+}
+// 墙壁
+color(0.95, 0.85, 0.7) {
+  translate(0, 4, 0) { cube(8, 7, 6) }
+}
+// 红色屋顶（三角形屋顶简化）
+color(0.85, 0.15, 0.15) {
+  translate(-5, 7.5, 0) { rotate(0, 0, 30) { cube(1, 5, 7) } }
+  translate(5, 7.5, 0) { rotate(0, 0, -30) { cube(1, 5, 7) } }
+}
+// 门
+color(0.4, 0.2, 0.05) {
+  translate(0, 2.5, 3) { cube(2, 4, 0.2) }
+}
+// 窗户
+color(0.6, 0.8, 1) {
+  translate(-2.5, 5, 3) { cube(1.5, 1.5, 0.1) }
+  translate(2.5, 5, 3) { cube(1.5, 1.5, 0.1) }
+}
+// 烟囱
+color(0.5, 0.3, 0.2) {
+  translate(2, 9, -1) { cube(1.5, 4, 1.5) }
+}`,
+    4: `// 示例4：简易齿轮 ⚙️
+// 齿轮主体
+color(0.7, 0.7, 0.7) {
+  cylinder(5, 2)
+}
+// 中心孔
+color(0.2, 0.2, 0.2) {
+  cylinder(1.5, 2.2)
+}
+// 8个齿
+color(0.7, 0.7, 0.7) {
+  translate(6, 0, 0) { cube(2, 1, 2) }
+  translate(-6, 0, 0) { cube(2, 1, 2) }
+  translate(0, 0, 6) { cube(1, 2, 2) }
+  translate(0, 0, -6) { cube(1, 2, 2) }
+  translate(4.2, 0, 4.2) { cube(1.5, 1, 1.5) }
+  translate(-4.2, 0, 4.2) { cube(1.5, 1, 1.5) }
+  translate(4.2, 0, -4.2) { cube(1.5, 1, 1.5) }
+  translate(-4.2, 0, -4.2) { cube(1.5, 1, 1.5) }
+}`
+  };
+  document.getElementById('codeEditor').value = examples[n];
+  window.runCode();
+}
+
+function showHelp() {
+  alert(`🎨 积木3D编程命令参考：
+
+📦 cube(宽, 高, 深)      — 创建方块
+⚽ sphere(半径)           — 创建球体
+🥫 cylinder(半径, 高)    — 创建圆柱
+
+📍 translate(x, y, z)    — 移动位置
+🔄 rotate(x, y, z)       — 旋转（度数）
+📏 scale(x, y, z)        — 缩放大小
+🎨 color(r, g, b)        — 设置颜色（0~1）
+
+用法示例：
+color(1, 0, 0) {          ← 红色
+  translate(0, 5, 0) {    ← 向上移5
+    sphere(3)             ← 半径3的球
+  }
+}
+
+💡 提示：
+- { } 表示"作用于里面的所有形状"
+- 数字单位是毫米（对应真实3D打印尺寸）
+- 点击上方积木块快速添加
+- 导出STL文件可直接3D打印！`);
+}
+
+// Run initial code
+window.runCode();
+</script>
+</body>
+</html>

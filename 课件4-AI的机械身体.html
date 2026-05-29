@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI的机械身体 | WorkBuddy指挥机器人动起来</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e27; --card: #141832;
+  --accent: #4da6ff; --accent2: #4ade80; --green: #4ade80;
+  --yellow: #facc15; --purple: #a78bfa; --pink: #f472b6; --orange: #ff7b42;
+  --text: #e2e8f0; --sub: #94a3b8; --radius: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.slide-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.slide { display: none; width: 100%; max-width: 1000px; animation: fadeIn 0.4s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 24px; background: rgba(20,24,50,0.9);
+  border-top: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
+}
+.nav-bar button {
+  padding: 8px 18px; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--text);
+  cursor: pointer; font-size: 14px; transition: all 0.2s;
+}
+.nav-bar button:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+.nav-bar button:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-indicator { color: var(--sub); font-size: 14px; min-width: 80px; text-align: center; }
+.progress-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s; }
+
+.cover-slide { text-align: center; }
+.cover-slide .icon-hero { font-size: 80px; margin-bottom: 16px; }
+.cover-slide h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--green), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+.cover-slide .subtitle { font-size: 20px; color: var(--sub); margin-bottom: 24px; }
+.cover-slide .meta { font-size: 14px; color: var(--sub); }
+
+h2 { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+h2 .emoji { font-size: 36px; margin-right: 8px; }
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: var(--accent); }
+
+.card-grid { display: grid; gap: 16px; }
+.card-grid.two { grid-template-columns: 1fr 1fr; }
+.card-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06); transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .icon { font-size: 32px; margin-bottom: 10px; }
+.card h4 { font-size: 16px; margin-bottom: 6px; }
+.card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+.highlight-box {
+  background: linear-gradient(135deg, rgba(74,222,128,0.12), rgba(77,166,255,0.12));
+  border: 1px solid rgba(74,222,128,0.25);
+  border-radius: var(--radius); padding: 24px; text-align: center; margin: 16px 0;
+}
+.highlight-box p { font-size: 18px; }
+
+.chat-demo {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+  font-size: 13px; line-height: 1.8;
+}
+.chat-demo .line { margin-bottom: 6px; }
+.chat-demo .line.user { color: #4ade80; }
+.chat-demo .line.ai { color: var(--accent); }
+.chat-demo .line.code { color: var(--yellow); }
+.chat-demo .line.result { color: var(--green); }
+
+.step-list { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px 20px; border: 1px solid rgba(255,255,255,0.06);
+}
+.step .step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--green); color: #000;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; flex-shrink: 0;
+}
+.step p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.step strong { color: var(--text); }
+
+.flow-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.flow-step {
+  padding: 10px 16px; border-radius: 10px; text-align: center;
+  font-size: 13px; font-weight: 600;
+}
+.flow-step.brain { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+.flow-step.code { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+.flow-step.board { background: rgba(77,166,255,0.15); color: var(--accent); border: 1px solid rgba(77,166,255,0.3); }
+.flow-step.action { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+.flow-arrow { color: var(--sub); font-size: 20px; }
+
+.kit-showcase { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+.kit-item { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid rgba(255,255,255,0.06); text-align: center; }
+.kit-item .icon { font-size: 36px; margin-bottom: 8px; }
+.kit-item h4 { font-size: 14px; margin-bottom: 4px; }
+.kit-item p { font-size: 12px; color: var(--sub); }
+
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.summary-item {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 12px;
+}
+.summary-item .check { font-size: 24px; }
+.summary-item span { font-size: 14px; }
+
+.path-box {
+  background: rgba(255,255,255,0.03); border-radius: var(--radius);
+  padding: 16px; margin: 16px 0;
+  display: flex; align-items: center; gap: 8px;
+  justify-content: center; flex-wrap: wrap;
+}
+.path-box span { padding: 6px 14px; border-radius: 8px; font-size: 13px; }
+.path-box span.done { background: rgba(74,222,128,0.12); color: var(--green); }
+.path-box span.now { background: rgba(74,222,128,0.2); color: var(--green); border: 2px solid var(--green); font-weight: 700; }
+.path-box span.future { background: rgba(255,255,255,0.05); color: var(--sub); }
+.path-arrow { color: var(--sub); }
+
+@media (max-width: 768px) {
+  .card-grid.two, .card-grid.three { grid-template-columns: 1fr; }
+  .kit-showcase { grid-template-columns: 1fr 1fr; }
+  .cover-slide h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+
+<!-- 第1页：封面 -->
+<div class="slide active cover-slide">
+  <div class="icon-hero">🦾</div>
+  <h1>AI的机械身体</h1>
+  <div class="subtitle">让AI大脑指挥机器人动起来</div>
+  <div class="meta">少儿机器人工程启蒙 · 课件4/4 | 搭建 + 编程 + AI = 你的机器人</div>
+</div>
+
+<!-- 第2页：三节课回顾 -->
+<div class="slide">
+  <h2><span class="emoji">🗺️</span>我们走到了哪里？</h2>
+  <div class="path-box" style="margin-top:24px;">
+    <span class="done">💻 计算机基础</span><span class="path-arrow">→</span>
+    <span class="done">🔥 AI初体验</span><span class="path-arrow">→</span>
+    <span class="done">🎨 AI创作工坊</span><span class="path-arrow">→</span>
+    <span class="done">🤖 我的AI助手</span><span class="path-arrow">→</span>
+    <span class="now">🦾 AI机械身体</span>
+  </div>
+  <div class="card-grid two" style="margin-top:20px;">
+    <div class="card"><div class="icon">💬</div><h4>会说了</h4><p>用自然语言和AI对话，让它写游戏、画图、写故事</p></div>
+    <div class="card"><div class="icon">🧠</div><h4>会造了</h4><p>自己搭建智能体——给AI设定人设、指令和技能</p></div>
+    <div class="card" style="border:2px solid rgba(74,222,128,0.3);"><div class="icon">🦾</div><h4>今天：会动了！</h4><p>让AI大脑指挥真实的机械身体——你的机器人真的要动了</p></div>
+    <div class="card"><div class="icon">🚀</div><h4>下一站</h4><p>物理学、编程、3D建模——全用WorkBuddy做大脑指挥</p></div>
+  </div>
+</div>
+
+<!-- 第3页：AI有大脑了，缺身体 -->
+<div class="slide">
+  <h2><span class="emoji">🧩</span>还差一块拼图</h2>
+  <div class="highlight-box" style="margin-top:24px;">
+    <p style="font-size:20px;">🧠 AI大脑（WorkBuddy）已经就位</p>
+    <p style="font-size:20px;margin-top:8px;">🦾 还缺一个能听指挥的机械身体</p>
+  </div>
+  <div class="step-list" style="margin-top:16px;">
+    <div class="step"><div class="step-num">🔌</div><p><strong>连接桥梁：</strong>Arduino主控板 — AI的指令通过它传给电机和传感器</p></div>
+    <div class="step"><div class="step-num">⚡</div><p><strong>执行部件：</strong>电机、舵机、LED、蜂鸣器 — 这就是"肌肉"</p></div>
+    <div class="step"><div class="step-num">👁️</div><p><strong>感知器官：</strong>超声波、红外、光敏传感器 — 机器人"看"世界的眼睛</p></div>
+  </div>
+</div>
+
+<!-- 第4页：认识教具 -->
+<div class="slide">
+  <h2><span class="emoji">🔧</span>我们的机器人教具</h2>
+  <div class="kit-showcase">
+    <div class="kit-item"><div class="icon">🧱</div><h4>积木结构件</h4><p>齿轮、连杆、轮子、框架</p></div>
+    <div class="kit-item"><div class="icon">⚙️</div><h4>电机×2</h4><p>驱动车轮、传动机构</p></div>
+    <div class="kit-item"><div class="icon">🔋</div><h4>电池盒</h4><p>给机器人供电</p></div>
+    <div class="kit-item"><div class="icon">🧠</div><h4>主控板</h4><p>Arduino — AI指令的中转站</p></div>
+    <div class="kit-item"><div class="icon">📡</div><h4>传感器</h4><p>超声波/红外/光敏</p></div>
+    <div class="kit-item"><div class="icon">🛞</div><h4>舵机</h4><p>精确角度控制</p></div>
+  </div>
+  <div style="text-align:center;margin-top:12px;color:var(--sub);font-size:13px;">
+    32个搭建课题 · 从不倒翁到转向小车 · 从机械到电动
+  </div>
+</div>
+
+<!-- 第5页：大脑→身体的通路 -->
+<div class="slide">
+  <h2><span class="emoji">🔄</span>AI大脑怎么控制身体？</h2>
+  <div class="flow-row" style="margin-top:24px;">
+    <div class="flow-step brain">💬 你说自然语言</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step code">💻 AI写代码</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step board">📤 上传到主控板</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step action">⚡ 机器人动！</div>
+  </div>
+  <div class="chat-demo" style="margin-top:16px;">
+    <div class="line user">👦 <strong>你：</strong>WorkBuddy，帮我把LED灯做成呼吸灯效果</div>
+    <div class="line ai">🤖 <strong>WorkBuddy：</strong>好的，正在生成Arduino代码……</div>
+    <div class="line code">  pinMode(9, OUTPUT);</div>
+    <div class="line code">  analogWrite(9, brightness);</div>
+    <div class="line code">  brightness += fadeAmount;</div>
+    <div class="line ai">  代码已生成，请上传到Arduino → </div>
+    <div class="line result">✅ 上传完成！看——LED在呼吸！</div>
+  </div>
+</div>
+
+<!-- 第6页：实战1-点亮LED -->
+<div class="slide">
+  <h2><span class="emoji">💡</span>实战1：让灯听你话</h2>
+  <div class="step-list" style="margin-top:20px;">
+    <div class="step"><div class="step-num">1</div><p><strong>接线</strong> — LED插面包板，接电阻，连Arduino第9脚</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>说指令</strong> — "WorkBuddy，写一段Arduino代码，让9号脚的LED每隔1秒闪烁一次"</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>AI写代码</strong> — WorkBuddy自动生成 setup() 和 loop()</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>上传运行</strong> — 插USB线→点上传→灯闪了！</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>🎉 恭喜！你刚刚用自然语言完成了人生第一次硬件编程</p>
+  </div>
+</div>
+
+<!-- 第7页：实战2-控制电机 -->
+<div class="slide">
+  <h2><span class="emoji">⚙️</span>实战2：让车子跑起来</h2>
+  <div class="chat-demo" style="margin-top:16px;">
+    <div class="line user">👧 <strong>你：</strong>WorkBuddy，我搭了一个电动车，两个电机接在</div>
+    <div class="line user">    5、6、9、10号脚上，帮我写代码让小车前进3秒，</div>
+    <div class="line user">    然后后退3秒，循环3次</div>
+    <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong>正在生成控制代码……</div>
+    <div class="line code">  // 前进</div>
+    <div class="line code">  digitalWrite(5, HIGH); digitalWrite(6, LOW);</div>
+    <div class="line code">  digitalWrite(9, HIGH); digitalWrite(10, LOW);</div>
+    <div class="line code">  delay(3000);</div>
+    <div class="line code">  // 后退</div>
+    <div class="line code">  digitalWrite(5, LOW); digitalWrite(6, HIGH);</div>
+    <div class="line code">  digitalWrite(9, LOW); digitalWrite(10, HIGH);</div>
+    <div class="line code">  delay(3000);</div>
+    <div class="line result">✅ 上传！看——车子自己动起来了！</div>
+  </div>
+</div>
+
+<!-- 第8页：实战3-传感器反馈 -->
+<div class="slide">
+  <h2><span class="emoji">👁️</span>实战3：给机器人装上眼睛</h2>
+  <div class="card-grid two" style="margin-top:20px;">
+    <div class="card" style="border-top:3px solid var(--orange);">
+      <div class="icon">📏</div><h4>超声波测距</h4>
+      <p>"WorkBuddy，用超声波传感器做一个倒车雷达：距离小于20cm时，蜂鸣器响得越快"</p>
+      <p style="margin-top:8px;font-size:12px;color:var(--sub);">→ AI生成完整的距离检测+声光报警代码</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--accent);">
+      <div class="icon">🔍</div><h4>红外避障</h4>
+      <p>"我的小车前面装了红外传感器，遇到障碍物就自动右转90度"</p>
+      <p style="margin-top:8px;font-size:12px;color:var(--sub);">→ AI写出避障逻辑+电机控制+舵机转向</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p>👁️ 传感器 = 机器人的感官 → AI处理信号 → 控制动作 = 活的机器人！</p>
+  </div>
+</div>
+
+<!-- 第9页：实战4-声控小车 -->
+<div class="slide">
+  <h2><span class="emoji">🗣️</span>实战4：你说什么它做什么</h2>
+  <div class="chat-demo" style="margin-top:16px;">
+    <div class="line user">👦 <strong>你：</strong>WorkBuddy，帮我把前面的所有代码整合起来：</div>
+    <div class="line user">    我的小车有两个电机、一个超声波传感器、一个蜂鸣器。</div>
+    <div class="line user">    让它自动前进，遇到障碍物就停，然后后退右转绕过去。</div>
+    <div class="line ai" style="margin-top:8px;">🤖 <strong>WorkBuddy：</strong>好的，这是一个完整的自动避障小车程序……</div>
+    <div class="line code">  void loop() {</div>
+    <div class="line code">    distance = measureDistance();</div>
+    <div class="line code">    if (distance < 20) {</div>
+    <div class="line code">      stop(); beep();</div>
+    <div class="line code">      goBackward(); delay(1000);</div>
+    <div class="line code">      turnRight(); delay(500);</div>
+    <div class="line code">    } else { goForward(); }</div>
+    <div class="line code">  }</div>
+    <div class="line result">✅ 你现在拥有了一台真正的自动驾驶小车！</div>
+  </div>
+</div>
+
+<!-- 第10页：自动化全链路 -->
+<div class="slide">
+  <h2><span class="emoji">⛓️</span>完整的自动化链路</h2>
+  <div class="flow-row" style="margin-top:20px;gap:4px;">
+    <div class="flow-step brain">🧠 你想</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step brain">💬 你说</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step code">💻 AI写代码</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step board">📤 上传</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step action">⚡ 硬件执行</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step brain">👁️ 传感器反馈</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step action">🔄 自动调整</div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p style="font-size:16px;">这就是工业4.0工厂里正在发生的事情——</p>
+    <p style="font-size:16px;">只是他们把"你说"换成了"系统自动触发"</p>
+    <p style="font-size:14px;color:var(--green);margin-top:8px;">你已经掌握了未来工厂的核心思维！</p>
+  </div>
+</div>
+
+<!-- 第11页：动手环节 -->
+<div class="slide">
+  <h2><span class="emoji">🔨</span>搭建 + AI编程 = 你的第一个机器人</h2>
+  <div class="step-list" style="margin-top:20px;">
+    <div class="step"><div class="step-num">1</div><p><strong>选项目：</strong>从教具手册里挑一个你喜欢的——电动车、旋转木马、转向小车</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>搭结构：</strong>按照图纸搭好机械部分（齿轮、电机、轮子、车架）</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>接电路：</strong>电机连主控板、电池盒供电</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>说需求：</strong>"WorkBuddy，这个车我要它……"</p></div>
+    <div class="step"><div class="step-num">5</div><p><strong>看魔法：</strong>你搭的车，在AI大脑的指挥下，自己动起来了！</p></div>
+  </div>
+</div>
+
+<!-- 第12页：调试思维 -->
+<div class="slide">
+  <h2><span class="emoji">🔬</span>出错了？太好了！</h2>
+  <div class="card-grid two" style="margin-top:20px;">
+    <div class="card"><div class="icon">🐛</div><h4>Bug是好朋友</h4><p>车不走了？灯不亮了？<br>这不是失败——这是学习机会！</p></div>
+    <div class="card"><div class="icon">🔍</div><h4>怎么排查？</h4><p>1. 检查接线<br>2. 检查电池<br>3. 把现象告诉WorkBuddy<br>4. AI帮你分析原因</p></div>
+    <div class="card"><div class="icon">💬</div><h4>把错误告诉AI</h4><p>"WorkBuddy，电机转了但是车不走，齿轮好像打滑了"<br>→ AI会告诉你是齿轮咬合的问题</p></div>
+    <div class="card"><div class="icon">🔄</div><h4>迭代改进</h4><p>改代码→重新上传→测试→再改<br>真正的工程师就是这么工作的</p></div>
+  </div>
+</div>
+
+<!-- 第13页：成果展 -->
+<div class="slide">
+  <h2><span class="emoji">🏆</span>你的机器人首秀</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">🎤</div><p><strong>展示你的机器人：</strong>叫什么名字？用了什么传感器？</p></div>
+    <div class="step"><div class="step-num">💬</div><p><strong>演示工作过程：</strong>把你说的话 → WorkBuddy生成的代码 → 机器人的动作，完整演示</p></div>
+    <div class="step"><div class="step-num">🧠</div><p><strong>分享AI对话：</strong>你是怎么和WorkBuddy沟通的？改了哪几版才成功？</p></div>
+    <div class="step"><div class="step-num">🎯</div><p><strong>展望未来：</strong>如果再加一个传感器/一个电机，你想让它做什么？</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:12px;">
+    <p>🌟 今天你创造的东西，是真正的 AI + 机器人 结合体</p>
+  </div>
+</div>
+
+<!-- 第14页：四条线合一 -->
+<div class="slide">
+  <h2><span class="emoji">🧭</span>四条线，一个方向</h2>
+  <div class="card-grid two" style="margin-top:20px;">
+    <div class="card" style="border-top:3px solid var(--accent);">
+      <div class="icon">💻</div><h4>计算机基础</h4><p>会用电脑、懂自动化思维</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--pink);">
+      <div class="icon">🎨</div><h4>AI创作能力</h4><p>自然语言指挥AI做游戏/画图/3D/故事</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--purple);">
+      <div class="icon">🤖</div><h4>智能体搭建</h4><p>设计人设→写指令→迭代→造出专属AI</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green);">
+      <div class="icon">🦾</div><h4>机器人控制</h4><p>AI生成代码→上传主控板→机械身体动起来</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p style="font-size:20px;">四条能力线合一 = 真正的机器人工程师</p>
+  </div>
+</div>
+
+<!-- 第15页：完结+接下来的路 -->
+<div class="slide">
+  <h2><span class="emoji">🚀</span>你做到了！接下来呢？</h2>
+  <div class="summary-grid" style="margin-top:20px;">
+    <div class="summary-item"><span class="check">💻</span><span>会用电脑，理解自动化</span></div>
+    <div class="summary-item"><span class="check">🎮</span><span>能用AI写游戏、画图、创作</span></div>
+    <div class="summary-item"><span class="check">🤖</span><span>能搭建自己的AI智能体</span></div>
+    <div class="summary-item"><span class="check">🦾</span><span>能用AI指挥机器人动起来</span></div>
+  </div>
+  <div class="path-box" style="margin-top:16px;">
+    <span class="done">4门入门课 ✔</span><span class="path-arrow">→</span>
+    <span class="future">⚡ 物理实验</span><span class="path-arrow">→</span>
+    <span class="future">🔌 Arduino进阶</span><span class="path-arrow">→</span>
+    <span class="future">🧊 3D建模</span><span class="path-arrow">→</span>
+    <span class="future">🚁 无人机</span><span class="path-arrow">→</span>
+    <span class="future">🏆 竞赛</span>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p style="font-size:20px;">👏 恭喜你完成了AI指挥官系列全部4门课程！</p>
+    <p style="font-size:16px;color:var(--green);margin-top:8px;">下一站：物理实验+光固化 — 用AI大脑探索电磁魔法的世界</p>
+  </div>
+</div>
+
+</div><!-- end slide-container -->
+
+<div class="nav-bar">
+  <button id="btn-prev" onclick="goSlide(-1)">◀ 上一页</button>
+  <div class="page-indicator" id="page-ind">1 / 15</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:6.7%;"></div></div>
+  <button id="btn-next" onclick="goSlide(1)">下一页 ▶</button>
+  <button style="margin-left:20px;background:var(--accent);color:#000;border:none;font-weight:600;" onclick="exportPPTX()">📥 导出PPTX</button>
+  <button onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const indicator = document.getElementById('page-ind');
+const progressFill = document.getElementById('progress-fill');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+
+function goSlide(dir) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, current + dir));
+  slides[current].classList.add('active');
+  indicator.textContent = `${current + 1} / ${total}`;
+  progressFill.style.width = `${((current + 1) / total) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(-1); }
+  if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); toggleFullscreen(); }
+});
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) goSlide(diff > 0 ? 1 : -1);
+});
+function exportPPTX() { alert('PPTX导出功能即将上线！\n\n可使用浏览器打印功能导出PDF：按 Ctrl+P → 另存为PDF'); }
+btnPrev.disabled = true;
+</script>
+
+</body>
+</html>

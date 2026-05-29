@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课件10 - 积木3D编程入门</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','Segoe UI',sans-serif;background:#0a0a1a;color:#e0e0e0;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.slide-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.slide{max-width:1100px;width:100%;max-height:90vh;display:none;flex-direction:column;gap:20px;animation:fadeIn .4s}
+.slide.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:2.2em;background:linear-gradient(135deg,#6366f1,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+h2{font-size:1.5em;color:#a78bfa;border-left:4px solid #7c3aed;padding-left:14px;margin-bottom:6px}
+p{font-size:1.05em;line-height:1.7;color:#c4b5fd}
+.code-box{background:#1e1b4b;border:1px solid #4c1d95;border-radius:12px;padding:16px 20px;font-family:'Consolas','Courier New',monospace;font-size:0.92em;color:#a5b4fc;line-height:1.5;white-space:pre-wrap;overflow-x:auto}
+.highlight{color:#f59e0b;font-weight:bold}
+.tag{display:inline-block;background:#4c1d95;color:#c4b5fd;padding:3px 12px;border-radius:20px;font-size:0.8em;margin:2px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.card{flex:1;min-width:200px;background:#1e1b4b;border:1px solid #312e81;border-radius:14px;padding:18px}
+.card h3{color:#a78bfa;font-size:1.1em;margin-bottom:8px}
+.card p{font-size:0.9em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.icon-big{font-size:3em;text-align:center;margin:10px 0}
+.step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.step-num{background:#7c3aed;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.nav-bar{background:#111133;padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:15px;border-top:1px solid #1e1b4b}
+.nav-bar button{background:#312e81;color:#c4b5fd;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.95em;transition:all .2s}
+.nav-bar button:hover{background:#4c1d95}
+.nav-bar .page-num{color:#a78bfa;font-size:0.95em;min-width:80px;text-align:center}
+.fullscreen-btn{background:#7c3aed!important;color:white!important}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th{background:#312e81;color:#c4b5fd;padding:10px;text-align:left;font-size:0.9em}
+td{padding:10px;border-bottom:1px solid #1e1b4b;font-size:0.9em}
+.exercise{background:#1a1130;border:2px dashed #7c3aed;border-radius:14px;padding:18px;margin-top:10px}
+.exercise h3{color:#f59e0b}
+</style>
+</head>
+<body>
+
+<div class="slide-area">
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-slide="1">
+<h1>🧊 积木3D编程入门</h1>
+<h2 style="border:none;text-align:center;color:#a78bfa">用代码构建你的第一个3D世界</h2>
+<div style="text-align:center;font-size:1.1em;color:#c4b5fd;margin-top:10px">
+<p>课件10 · 少儿机器人工程启蒙 · AI指挥官系列</p>
+<p style="margin-top:6px;font-size:0.85em;color:#6d6daa">适用年龄：10-15岁 | 时长：90分钟 | 前置：课件1-4</p>
+<div style="margin-top:30px">
+  <span class="tag">🧊 3D建模</span>
+  <span class="tag">💻 编程思维</span>
+  <span class="tag">🖨 3D打印</span>
+  <span class="tag">🧮 数学几何</span>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 2: 学习目标 -->
+<div class="slide" data-slide="2">
+<h1>🎯 本课学习目标</h1>
+<div class="row">
+  <div class="card"><h3>🔧 能做什么</h3><p>打开"积木3D编程工坊"，写简单代码创建3D形状</p></div>
+  <div class="card"><h3>🧠 理解什么</h3><p>理解代码→3D模型→实物打印的完整链路</p></div>
+  <div class="card"><h3>✋ 做出什么</h3><p>独立完成一个3D模型（如钥匙扣、棋子、名牌）</p></div>
+</div>
+<div style="background:#1a1130;border-radius:14px;padding:20px;margin-top:16px">
+<h3 style="color:#f59e0b">💡 核心概念</h3>
+<div class="step"><div class="step-num">1</div><div><strong>积木式编程</strong><br>像搭乐高一样把代码块组合起来</div></div>
+<div class="step"><div class="step-num">2</div><div><strong>3D坐标系</strong><br>X(左右)、Y(上下)、Z(前后)三个方向</div></div>
+<div class="step"><div class="step-num">3</div><div><strong>参数化设计</strong><br>改一个数字，整个模型自动变化</div></div>
+</div>
+</div>
+
+<!-- SLIDE 3: 概念 -->
+<div class="slide" data-slide="3">
+<h1>🏗 3D建模的两种方式</h1>
+<div class="grid2">
+  <div class="card" style="text-align:center">
+    <div class="icon-big">🖱</div>
+    <h3>拖拽建模</h3>
+    <p>用鼠标拖拽顶点、拉伸面<br>像捏橡皮泥一样<br><span style="color:#888">TinkerCAD、Blender</span></p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="icon-big">💻</div>
+    <h3>代码建模</h3>
+    <p>写代码来描述3D形状<br>像写程序一样精准<br><span style="color:#888">OpenSCAD、BlocksCAD</span></p>
+  </div>
+</div>
+<div style="text-align:center;margin-top:16px;padding:16px;background:#1e1b4b;border-radius:14px">
+<p><span class="highlight">代码建模 = 编程 + 数学 + 3D打印</span></p>
+<p style="margin-top:6px;font-size:0.9em">改一个数字 → 模型自动变 → 重新打印 → 验证想法 → 这就是<span class="highlight">工程师的迭代思维</span>！</p>
+</div>
+</div>
+
+<!-- SLIDE 4: 认识工坊 -->
+<div class="slide" data-slide="4">
+<h1>🛠 认识"积木3D编程工坊"</h1>
+<div class="grid2">
+  <div>
+    <h2>左半边：代码区</h2>
+    <p>📝 写代码的地方</p>
+    <p>🧩 彩色积木块（点击插入）</p>
+    <p>▶ 运行按钮（查看效果）</p>
+    <p>📥 导出STL（准备打印）</p>
+  </div>
+  <div>
+    <h2>右半边：3D预览区</h2>
+    <p>🔍 旋转：拖拽鼠标</p>
+    <p>🔎 缩放：滚动滚轮</p>
+    <p>✋ 平移：按住右键拖拽</p>
+    <p>🌐 实时看到你的模型！</p>
+  </div>
+</div>
+<div class="code-box" style="margin-top:10px;text-align:center">
+<span style="color:#f59e0b">现在打开「3D代码工坊-交互游乐场.html」试试吧！</span>
+</div>
+</div>
+
+<!-- SLIDE 5: 第一个模型 -->
+<div class="slide" data-slide="5">
+<h1>🚀 第一个3D模型：彩色方块</h1>
+<div class="grid2">
+  <div>
+    <h2>代码很简单</h2>
+    <div class="code-box">color(0.9, 0.2, 0.2) {
+  cube(10, 10, 10)
+}</div>
+    <p style="margin-top:10px"><span class="highlight">color(红, 绿, 蓝)</span> — 设置颜色</p>
+    <p><span class="highlight">cube(宽, 高, 深)</span> — 创建立方体</p>
+    <p><span class="highlight">{ }</span> — 大括号表示"作用于里面"</p>
+  </div>
+  <div style="text-align:center">
+    <div style="width:120px;height:120px;background:linear-gradient(135deg,#e94560,#e94560);margin:20px auto;border-radius:12px;box-shadow:0 8px 30px rgba(233,69,96,.4)"></div>
+    <p style="color:#e94560">10×10×10 红色立方体</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 6: 形状 -->
+<div class="slide" data-slide="6">
+<h1>📐 三大基本形状</h1>
+<div class="row">
+  <div class="card" style="text-align:center">
+    <h3>📦 立方体 cube</h3>
+    <div class="code-box">cube(10, 5, 3)</div>
+    <p>宽10 高5 深3</p>
+    <p style="font-size:0.8em;color:#888">三个参数：W, H, D</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <h3>⚽ 球体 sphere</h3>
+    <div class="code-box">sphere(6)</div>
+    <p>半径6</p>
+    <p style="font-size:0.8em;color:#888">一个参数：半径</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <h3>🥫 圆柱 cylinder</h3>
+    <div class="code-box">cylinder(3, 10)</div>
+    <p>半径3 高10</p>
+    <p style="font-size:0.8em;color:#888">两个参数：半径, 高度</p>
+  </div>
+</div>
+<div class="exercise">
+<h3>✍ 小练习</h3>
+<p>在工坊中分别创建一个绿色的立方体、一个蓝色的球体、一个橙色的圆柱体</p>
+</div>
+</div>
+
+<!-- SLIDE 7: 坐标 -->
+<div class="slide" data-slide="7">
+<h1>🧭 3D坐标系入门</h1>
+<div style="text-align:center;padding:10px">
+  <p>3D空间有三个方向，就像我们的教室：</p>
+  <table>
+    <tr><th>轴</th><th>方向</th><th>正数</th><th>负数</th></tr>
+    <tr><td><span style="color:#ef4444">X 轴</span></td><td>左右</td><td>→ 右</td><td>← 左</td></tr>
+    <tr><td><span style="color:#22c55e">Y 轴</span></td><td>上下</td><td>↑ 上</td><td>↓ 下</td></tr>
+    <tr><td><span style="color:#3b82f6">Z 轴</span></td><td>前后</td><td>↗ 前</td><td>↙ 后</td></tr>
+  </table>
+</div>
+<div class="code-box" style="margin-top:10px">// 把方块向右移动5、向上移动8
+translate(5, 8, 0) {
+  cube(3, 3, 3)
+}
+
+// translate(X, Y, Z)
+// X=左右  Y=上下  Z=前后</div>
+</div>
+
+<!-- SLIDE 8: 平移 -->
+<div class="slide" data-slide="8">
+<h1>📍 移动：translate 命令</h1>
+<h2>怎么把东西放在正确的位置？</h2>
+<div class="grid2">
+  <div class="code-box">// 堆一个"三明治"
+// 底层面包
+cube(8, 1, 6)
+
+// 中间的肉饼（抬高）
+translate(0, 2, 0) {
+  cube(6, 1.5, 5)
+}
+
+// 顶层面包（再抬高）
+translate(0, 4, 0) {
+  cube(8, 1, 6)
+}</div>
+  <div style="text-align:center;padding:20px">
+    <p>🍔 用 translate 堆叠形状</p>
+    <p style="color:#888;font-size:0.9em">底层 Y=0<br>中层 Y=2<br>顶层 Y=4</p>
+    <p style="margin-top:10px;color:#f59e0b">translate 可以嵌套使用！</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 9: 颜色 -->
+<div class="slide" data-slide="9">
+<h1>🎨 给模型上色</h1>
+<h2>color(红, 绿, 蓝) — RGB颜色模型</h2>
+<div class="row" style="margin-top:12px">
+  <div class="card" style="text-align:center">
+    <div style="width:50px;height:50px;background:#ef4444;border-radius:8px;margin:10px auto"></div>
+    <div class="code-box">color(1, 0, 0)</div>
+    <p>红色</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="width:50px;height:50px;background:#22c55e;border-radius:8px;margin:10px auto"></div>
+    <div class="code-box">color(0, 1, 0)</div>
+    <p>绿色</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="width:50px;height:50px;background:#3b82f6;border-radius:8px;margin:10px auto"></div>
+    <div class="code-box">color(0, 0, 1)</div>
+    <p>蓝色</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="width:50px;height:50px;background:#f59e0b;border-radius:8px;margin:10px auto"></div>
+    <div class="code-box">color(1, 0.7, 0)</div>
+    <p>橙色</p>
+  </div>
+</div>
+<div style="margin-top:16px;background:#1e1b4b;border-radius:14px;padding:16px;text-align:center">
+<p><span class="highlight">数字范围：0~1</span> | 0=没有这个颜色 | 1=最亮 | 可以输入小数如 0.5</p>
+</div>
+</div>
+
+<!-- SLIDE 10: 组合 -->
+<div class="slide" data-slide="10">
+<h1>🧩 组合建造：叠叠乐</h1>
+<h2>把多个形状叠在一起，造出复杂模型</h2>
+<div class="code-box">// 造一个简单的机器人 🤖
+// 身体
+color(0.2, 0.5, 0.8) {
+  translate(0, 5, 0) { cube(6, 8, 4) }
+}
+// 头
+color(0.8, 0.8, 0.8) {
+  translate(0, 10.5, 0) { sphere(3) }
+}
+// 眼睛
+color(0.1, 0.1, 0.1) {
+  translate(-1, 11, 2.7) { sphere(0.5) }
+  translate(1, 11, 2.7) { sphere(0.5) }
+}
+// 腿
+color(0.3, 0.3, 0.3) {
+  translate(-2, 0.5, 0) { cube(1.5, 3, 2) }
+  translate(2, 0.5, 0) { cube(1.5, 3, 2) }
+}</div>
+</div>
+
+<!-- SLIDE 11: 雪人 -->
+<div class="slide" data-slide="11">
+<h1>⛄ 实战项目：雪人</h1>
+<div class="grid2">
+  <div style="text-align:center">
+    <p style="font-size:4em">⛄</p>
+    <p>从下到上逐层搭建</p>
+    <p>每个球用 <span class="highlight">translate</span> 抬高</p>
+    <p>鼻子是 <span class="highlight">cylinder</span></p>
+    <p>眼睛是 <span class="highlight">sphere(0.3)</span></p>
+  </div>
+  <div class="code-box">// 下雪球
+color(0.95, 0.95, 0.95) {
+  translate(0, 3, 0) { sphere(6) }
+  translate(0, 11, 0) { sphere(4.5) }
+  translate(0, 17, 0) { sphere(3) }
+}
+// 胡萝卜鼻子
+color(1, 0.5, 0) {
+  translate(0, 17, 2.5) {
+    cylinder(0.3, 2.5)
+  }
+}</div>
+</div>
+<div class="exercise">
+<h3>✍ 动手做</h3>
+<p>打开工坊 → 点击"雪人"示例 → 运行 → 旋转观察 → 导出 STL</p>
+</div>
+</div>
+
+<!-- SLIDE 12: 迭代 -->
+<div class="slide" data-slide="12">
+<h1>🔄 参数化设计：改个数字试试</h1>
+<h2>这就是代码建模最强大的地方！</h2>
+<div class="grid2">
+  <div>
+    <div class="code-box" style="margin-bottom:10px">// 原来的雪人
+// 身体半径 = 6
+translate(0, 3, 0) {
+  sphere(6)
+}</div>
+    <p style="text-align:center;color:#f59e0b">⬇ 把 6 改成 8 ⬇</p>
+    <div class="code-box">// 超大号雪人
+// 身体半径 = 8
+translate(0, 3, 0) {
+  sphere(8)
+}</div>
+  </div>
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+    <div class="card"><h3>🎯 参数化思维</h3><p>所有尺寸都是数字，改数字就改变模型</p></div>
+    <div class="card"><h3>📐 数学即设计</h3><p>半径×2=直径，π×r²=面积<br>建模中处处是数学</p></div>
+    <div class="card"><h3>♻ 快速迭代</h3><p>改代码→预览→不满意→再改<br>10秒一次循环</p></div>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 13: STL -->
+<div class="slide" data-slide="13">
+<h1>🖨 从屏幕到现实：导出STL</h1>
+<div class="step"><div class="step-num">1</div><div><strong>在工坊中设计好模型</strong><br>调整角度、检查尺寸</div></div>
+<div class="step"><div class="step-num">2</div><div><strong>点击右上角 📥 导出STL</strong><br>下载 .stl 文件到电脑</div></div>
+<div class="step"><div class="step-num">3</div><div><strong>用切片软件打开</strong><br>Cura / OrcaSlicer / Bambu Studio</div></div>
+<div class="step"><div class="step-num">4</div><div><strong>发送到3D打印机</strong><br>选择材料、调整参数、开始打印！</div></div>
+<div style="text-align:center;margin-top:16px;font-size:1.2em;color:#f59e0b">
+  💻 代码 &nbsp;→&nbsp; 📦 STL &nbsp;→&nbsp; 🔪 切片 &nbsp;→&nbsp; 🖨 打印 &nbsp;→&nbsp; 🎁 实物！
+</div>
+</div>
+
+<!-- SLIDE 14: 练习 -->
+<div class="slide" data-slide="14">
+<h1>🏆 综合挑战</h1>
+<h2>选一个完成（或全做！）</h2>
+<div class="row">
+  <div class="card exercise" style="border-color:#22c55e">
+    <h3>⭐ 初级：个性名牌</h3>
+    <p>做一个10×4×1的长方体底座，上面放你的名字（用多个小立方体拼出字母）</p>
+  </div>
+  <div class="card exercise" style="border-color:#f59e0b">
+    <h3>⭐⭐ 中级：棋子</h3>
+    <p>做一个国际象棋棋子：底座(cylinder) + 身体(cube+sphere) + 顶部装饰</p>
+  </div>
+  <div class="card exercise" style="border-color:#ef4444">
+    <h3>⭐⭐⭐ 高级：钥匙扣</h3>
+    <p>设计一个带孔的钥匙扣：主体形状 + 中间挖个洞（提示：后续学到 difference 命令），直径不超过40mm</p>
+  </div>
+</div>
+<div style="text-align:center;margin-top:12px;color:#a78bfa">
+<p>把你的作品导出STL，看看能不能3D打印出来！</p>
+</div>
+</div>
+
+<!-- SLIDE 15: 回顾 -->
+<div class="slide" data-slide="15">
+<h1>📚 本课回顾</h1>
+<div class="row">
+  <div class="card"><h3>✅ 学会了</h3><p>cube/sphere/cylinder 三大形状<br>translate 移动位置<br>color 设置颜色<br>{ } 组合代码块</p></div>
+  <div class="card"><h3>🧠 理解了</h3><p>3D坐标系 (X,Y,Z)<br>参数化设计思维<br>代码→STL→打印 工作流</p></div>
+  <div class="card"><h3>🔜 下一课</h3><p>参数与变量的魔法<br>用数学公式生成模型<br>rotate 旋转、scale 缩放</p></div>
+</div>
+<div style="text-align:center;margin-top:20px">
+  <p style="font-size:1.3em;color:#a78bfa">记住：<span class="highlight">编程不是目的，创造才是！</span></p>
+  <p style="color:#888">用代码画出你想象中的任何东西 🚀</p>
+</div>
+</div>
+
+</div>
+
+<div class="nav-bar">
+  <button onclick="prevSlide()">◀ 上一页</button>
+  <span class="page-num" id="pageNum">1 / 15</span>
+  <button onclick="nextSlide()">下一页 ▶</button>
+  <button class="fullscreen-btn" onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+function showSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (n + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  document.getElementById('pageNum').textContent = (currentSlide+1) + ' / ' + slides.length;
+}
+function nextSlide() { showSlide(currentSlide+1); }
+function prevSlide() { showSlide(currentSlide-1); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') {e.preventDefault();nextSlide();}
+  else if(e.key==='ArrowLeft') {e.preventDefault();prevSlide();}
+  else if(e.key==='f'||e.key==='F') {e.preventDefault();toggleFullscreen();}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI指挥官·入门篇 | 计算机基础与自动化启蒙</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e27;
+  --card: #141832;
+  --accent: #4da6ff;
+  --accent2: #ff7b42;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --purple: #a78bfa;
+  --pink: #f472b6;
+  --text: #e2e8f0;
+  --sub: #94a3b8;
+  --radius: 16px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+}
+.slide {
+  display: none;
+  width: 100%;
+  max-width: 1000px;
+  animation: fadeIn 0.4s ease;
+}
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- NAV BAR ---- */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 24px;
+  background: rgba(20,24,50,0.9);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+.nav-bar button {
+  padding: 8px 18px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.nav-bar button:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+.nav-bar button:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-indicator { color: var(--sub); font-size: 14px; min-width: 80px; text-align: center; }
+.progress-bar {
+  width: 200px;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+/* ---- SLIDE STYLES ---- */
+.cover-slide { text-align: center; }
+.cover-slide .icon-hero { font-size: 80px; margin-bottom: 16px; }
+.cover-slide h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+.cover-slide .subtitle { font-size: 20px; color: var(--sub); margin-bottom: 24px; }
+.cover-slide .meta { font-size: 14px; color: var(--sub); }
+
+h2 { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+h2 .emoji { font-size: 36px; margin-right: 8px; }
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: var(--accent); }
+
+.card-grid { display: grid; gap: 16px; }
+.card-grid.two { grid-template-columns: 1fr 1fr; }
+.card-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.card-grid.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .icon { font-size: 32px; margin-bottom: 10px; }
+.card h4 { font-size: 16px; margin-bottom: 6px; }
+.card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+.highlight-box {
+  background: linear-gradient(135deg, rgba(77,166,255,0.12), rgba(167,139,250,0.12));
+  border: 1px solid rgba(77,166,255,0.25);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  margin: 16px 0;
+}
+.highlight-box .big-num { font-size: 48px; font-weight: 800; color: var(--accent); }
+.highlight-box p { font-size: 16px; color: var(--sub); margin-top: 8px; }
+
+.demo-box {
+  background: rgba(248,113,113,0.08);
+  border: 1px dashed rgba(248,113,113,0.3);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.demo-box .user { color: #4ade80; }
+.demo-box .ai { color: var(--accent); }
+
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.comparison .vs { font-size: 24px; font-weight: 800; color: var(--accent2); }
+.comparison .col {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.comparison .col.old { border-color: rgba(255,255,255,0.1); }
+.comparison .col.new { border-color: rgba(77,166,255,0.3); background: rgba(77,166,255,0.05); }
+.comparison .col h4 { margin-bottom: 10px; }
+.comparison .col ul { list-style: none; font-size: 14px; color: var(--sub); line-height: 2; }
+.comparison .col ul li::before { content: "▸ "; color: var(--accent); }
+
+.step-list { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.step .step-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.step p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.step strong { color: var(--text); }
+
+.chat-demo {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.chat-demo .line { margin-bottom: 4px; }
+.chat-demo .line.user { color: #4ade80; }
+.chat-demo .line.ai { color: var(--accent); }
+
+.flow-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.flow-step {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 12px 18px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 14px;
+}
+.flow-arrow { color: var(--accent); font-size: 20px; }
+
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.summary-item {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.summary-item .check { color: var(--green); font-size: 24px; }
+.summary-item span { font-size: 14px; }
+
+@media (max-width: 768px) {
+  .card-grid.two, .card-grid.three, .card-grid.four { grid-template-columns: 1fr; }
+  .comparison { grid-template-columns: 1fr; }
+  .cover-slide h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide-container">
+
+<!-- 第1页：封面 -->
+<div class="slide active cover-slide">
+  <div class="icon-hero">🤖</div>
+  <h1>AI指挥官 · 入门篇</h1>
+  <div class="subtitle">计算机基础 · 自动化启蒙 · AI初体验</div>
+  <div class="meta">少儿机器人工程启蒙 · 课件1/4 | 适合年龄 6-16岁</div>
+</div>
+
+<!-- 第2页：课程目标 -->
+<div class="slide">
+  <h2><span class="emoji">🎯</span>今天学会什么？</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">💻</div><h4>认识计算机</h4><p>了解电脑的组成，学会打开它、使用它管理文件</p></div>
+    <div class="card"><div class="icon">⚙️</div><h4>理解自动化</h4><p>什么是自动化？生活中哪里用到了它？</p></div>
+    <div class="card"><div class="icon">🧠</div><h4>遇见AI大脑</h4><p>第一次和 WorkBuddy 对话——你说话的AI指挥官</p></div>
+    <div class="card"><div class="icon">🔥</div><h4>震撼体验</h4><p>看看AI能在一分钟里做出什么来</p></div>
+  </div>
+</div>
+
+<!-- 第3页：什么是计算机？ -->
+<div class="slide">
+  <h2><span class="emoji">💻</span>认识计算机</h2>
+  <div class="highlight-box">
+    <p style="font-size:18px;">计算机 = 能看、能听、能算、能记、还能跟人聊天的超级工具</p>
+  </div>
+  <div class="card-grid four" style="margin-top:16px;">
+    <div class="card"><div class="icon">🧮</div><h4>计算</h4><p>一秒算几亿次</p></div>
+    <div class="card"><div class="icon">💾</div><h4>存储</h4><p>记下整个图书馆</p></div>
+    <div class="card"><div class="icon">📡</div><h4>联网</h4><p>连接全世界</p></div>
+    <div class="card"><div class="icon">🎨</div><h4>创作</h4><p>画画写歌做游戏</p></div>
+  </div>
+</div>
+
+<!-- 第4页：计算机的"器官" -->
+<div class="slide">
+  <h2><span class="emoji">🫀</span>计算机的"器官"</h2>
+  <div class="card-grid two">
+    <div class="card"><div class="icon">🧠</div><h4>CPU — 大脑</h4><p>负责思考和计算，所有指令都在这处理</p></div>
+    <div class="card"><div class="icon">📝</div><h4>内存 — 临时记事本</h4><p>电脑运行时暂时存放数据，关机就清空</p></div>
+    <div class="card"><div class="icon">📚</div><h4>硬盘 — 永久仓库</h4><p>存照片、游戏、文档，关机也不会丢</p></div>
+    <div class="card"><div class="icon">👀👋</div><h4>输入/输出 — 感官</h4><p>键盘鼠标（输入），屏幕喇叭（输出）</p></div>
+  </div>
+</div>
+
+<!-- 第5页：学会使用计算机 -->
+<div class="slide">
+  <h2><span class="emoji">🖥️</span>你会用计算机吗？</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">1</div><p><strong>开机 & 登录</strong> — 按下电源键，输密码进入桌面</p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>认识桌面</strong> — 图标、任务栏、开始菜单，你的控制中心</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>文件管理</strong> — 新建文件夹、复制粘贴、保存作品</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>键盘打字</strong> — 有了它，你就能和AI聊天了！</p></div>
+  </div>
+</div>
+
+<!-- 第6页：什么是自动化？ -->
+<div class="slide">
+  <h2><span class="emoji">⚙️</span>什么是自动化？</h2>
+  <div class="highlight-box">
+    <p style="font-size:18px;">自动化 = 设定规则 → 机器自动完成 → 人不用动手</p>
+  </div>
+  <div class="flow-row" style="margin-top:16px;">
+    <div class="flow-step"><div class="icon">🔍</div>发现问题</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="icon">📋</div>制定规则</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="icon">⚡</div>机器执行</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="icon">✅</div>完成任务</div>
+  </div>
+  <div style="margin-top:20px; text-align:center;">
+    <p style="color:var(--sub);">人类设定规则 → 机器按照规则自动干活 → 人类去做更有创意的事</p>
+  </div>
+</div>
+
+<!-- 第7页：生活中的自动化 -->
+<div class="slide">
+  <h2><span class="emoji">🏠</span>你身边的自动化</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🧺</div><h4>洗衣机</h4><p>设定程序后自动洗、漂、甩干。你不用搓衣服了！</p></div>
+    <div class="card"><div class="icon">🚦</div><h4>红绿灯</h4><p>自动切换信号，不用警察叔叔站马路中间指挥</p></div>
+    <div class="card"><div class="icon">🚪</div><h4>自动门</h4><p>感应到人就开，不用推——传感器+电机的完美配合</p></div>
+    <div class="card"><div class="icon">📦</div><h4>快递分拣</h4><p>扫码→识别地址→自动分到对应城市，每天处理几千万件</p></div>
+  </div>
+</div>
+
+<!-- 第8页：机器人=机械+自动化 -->
+<div class="slide">
+  <h2><span class="emoji">🤖</span>机器人的秘密</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🦾</div><h4>机械身体</h4><p>齿轮、电机、轮子、手臂……<br>像人的骨骼和肌肉</p></div>
+    <div class="card"><div class="icon">🧠</div><h4>自动化大脑</h4><p>程序告诉机器什么时候做什么<br>像人的大脑发指令</p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px;">
+    <p style="font-size:20px;">我们接下来要学的，就是给机器人装上AI大脑！</p>
+  </div>
+</div>
+
+<!-- 第9页：认识WorkBuddy -->
+<div class="slide">
+  <h2><span class="emoji">🌟</span>认识你的AI指挥官</h2>
+  <div class="highlight-box">
+    <p style="font-size:18px;">WorkBuddy = 一个能听懂你说话、帮你做事的 AI 大脑</p>
+  </div>
+  <div class="card-grid three" style="margin-top:16px;">
+    <div class="card"><div class="icon">💬</div><h4>自然语言交流</h4><p>不用学编程，说人话就行</p></div>
+    <div class="card"><div class="icon">💻</div><h4>写代码</h4><p>你说需求，它写代码</p></div>
+    <div class="card"><div class="icon">🎨</div><h4>画画创作</h4><p>描述画面，它画出来</p></div>
+    <div class="card"><div class="icon">🔧</div><h4>控制硬件</h4><p>指挥机器人动起来</p></div>
+    <div class="card"><div class="icon">📊</div><h4>分析数据</h4><p>帮你看懂复杂信息</p></div>
+    <div class="card"><div class="icon">🧩</div><h4>搭建智能体</h4><p>造一个属于你的AI助手</p></div>
+  </div>
+</div>
+
+<!-- 第10页：第一次对话 -->
+<div class="slide">
+  <h2><span class="emoji">💬</span>跟AI说第一句话</h2>
+  <div class="chat-demo" style="margin-top:24px;">
+    <div class="line user">👦 我：你好，你能帮我做什么？</div>
+    <div class="line ai">🤖 WorkBuddy：你好！我可以帮你写代码、画图、做游戏、</div>
+    <div class="line ai">   分析数据、写故事……你现在想让我帮你做什么？</div>
+    <div style="margin-top:12px;"></div>
+    <div class="line user">👧 我：帮我做一个打地鼠游戏！</div>
+    <div class="line ai">🤖 WorkBuddy：没问题！已经在做了……</div>
+    <div class="line ai">   ████████████████ 100%</div>
+    <div class="line ai">   ✅ 完成！点击这里就可以玩了！</div>
+  </div>
+  <div style="text-align:center;margin-top:16px;color:var(--accent2);font-weight:600;">
+    ⚡ 这就是自然语言的力量——不用学代码，说人话就行
+  </div>
+</div>
+
+<!-- 第11页：AI震撼能力展示 -->
+<div class="slide">
+  <h2><span class="emoji">🔥</span>AI能在一分钟内做什么？</h2>
+  <div class="card-grid two" style="margin-top:24px;">
+    <div class="card"><div class="icon">🎮</div><h4>写一个游戏</h4><p>"帮我做贪吃蛇"<br>→ 30秒出可玩游戏</p></div>
+    <div class="card"><div class="icon">🖼️</div><h4>画一幅画</h4><p>"画一艘太空飞船"<br>→ 立刻生成精美图片</p></div>
+    <div class="card"><div class="icon">📖</div><h4>写一个故事</h4><p>"写一个龙和骑士的故事"<br>→ 5秒出完整故事</p></div>
+    <div class="card"><div class="icon">🧮</div><h4>解数学题</h4><p>拍照→AI识别→一步步讲解<br>→ 比你老师讲得还清楚</p></div>
+  </div>
+</div>
+
+<!-- 第12页：动手试一试 -->
+<div class="slide">
+  <h2><span class="emoji">🖐️</span>动手环节——你来指挥AI</h2>
+  <div class="step-list" style="margin-top:24px;">
+    <div class="step"><div class="step-num">1</div><p><strong>打开WorkBuddy</strong></p></div>
+    <div class="step"><div class="step-num">2</div><p><strong>说出你的需求</strong> — 比如：<br>"帮我写一个可以玩的五子棋"<br>"画一只在月球上跳舞的兔子"<br>"给我讲一个关于时间旅行的故事"</p></div>
+    <div class="step"><div class="step-num">3</div><p><strong>看看AI怎么做</strong> — 观察它是如何理解你的话、然后一步步给出结果的</p></div>
+    <div class="step"><div class="step-num">4</div><p><strong>分享你的作品</strong> — 给同学们看看你用AI创造了什么！</p></div>
+  </div>
+</div>
+
+<!-- 第13页：自动化思维 -->
+<div class="slide">
+  <h2><span class="emoji">🧠</span>学会"自动化思维"</h2>
+  <div class="highlight-box">
+    <p style="font-size:18px;">好的自动化思维 = 把复杂问题拆成小步骤 + 让AI帮你执行</p>
+  </div>
+  <div class="step-list" style="margin-top:16px;">
+    <div class="step"><div class="step-num">🔍</div><p><strong>观察：</strong>发现一个重复、麻烦的事情</p></div>
+    <div class="step"><div class="step-num">✂️</div><p><strong>拆解：</strong>把它分解成一步步小任务</p></div>
+    <div class="step"><div class="step-num">💬</div><p><strong>描述：</strong>用自然语言告诉AI你要什么</p></div>
+    <div class="step"><div class="step-num">⚡</div><p><strong>执行：</strong>AI自动完成，你验收结果</p></div>
+  </div>
+</div>
+
+<!-- 第14页：传统方式 vs AI方式 -->
+<div class="slide">
+  <h2><span class="emoji">⚡</span>两种造东西的方式</h2>
+  <div class="comparison" style="margin-top:24px;">
+    <div class="col old">
+      <h4>😰 传统方式</h4>
+      <ul>
+        <li>先学半年编程语法</li>
+        <li>背几十个命令</li>
+        <li>花几天写代码</li>
+        <li>反复调试改bug</li>
+        <li>累到放弃</li>
+      </ul>
+    </div>
+    <div class="vs">VS</div>
+    <div class="col new">
+      <h4>🚀 AI方式</h4>
+      <ul>
+        <li>说出你想要什么</li>
+        <li>AI理解你的意思</li>
+        <li>AI自动写代码</li>
+        <li>几秒出结果</li>
+        <li>兴奋到尖叫</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 第15页：课程总结 -->
+<div class="slide">
+  <h2><span class="emoji">✅</span>今天学到了什么？</h2>
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="summary-item"><span class="check">💻</span><span>计算机的组成和工作原理</span></div>
+    <div class="summary-item"><span class="check">⚙️</span><span>自动化的概念和生活中的例子</span></div>
+    <div class="summary-item"><span class="check">🤖</span><span>机器人 = 机械身体 + 自动化大脑</span></div>
+    <div class="summary-item"><span class="check">💬</span><span>用自然语言和AI对话</span></div>
+    <div class="summary-item"><span class="check">🔥</span><span>AI能写游戏、画图、写故事、解题</span></div>
+    <div class="summary-item"><span class="check">🧠</span><span>自动化思维：拆解→描述→执行</span></div>
+  </div>
+  <div class="highlight-box" style="margin-top:20px;">
+    <p style="font-size:20px;">下一节课：AI指挥官·创作篇 —— 用AI做出你的第一个作品！🎨</p>
+  </div>
+</div>
+
+</div><!-- end slide-container -->
+
+<div class="nav-bar">
+  <button id="btn-prev" onclick="goSlide(-1)">◀ 上一页</button>
+  <div class="page-indicator" id="page-ind">1 / 15</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:6.7%;"></div></div>
+  <button id="btn-next" onclick="goSlide(1)">下一页 ▶</button>
+  <button style="margin-left:20px;background:var(--accent);color:#000;border:none;font-weight:600;" onclick="exportPPTX()">📥 导出PPTX</button>
+  <button onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const indicator = document.getElementById('page-ind');
+const progressFill = document.getElementById('progress-fill');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+
+function goSlide(dir) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, current + dir));
+  slides[current].classList.add('active');
+  indicator.textContent = `${current + 1} / ${total}`;
+  progressFill.style.width = `${((current + 1) / total) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+// 键盘导航
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(-1); }
+  if (e.key === 'f' && e.ctrlKey) { e.preventDefault(); toggleFullscreen(); }
+});
+
+// 触摸滑动
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) goSlide(diff > 0 ? 1 : -1);
+});
+
+// PPTX export placeholder
+function exportPPTX() {
+  alert('PPTX导出功能即将上线！\n\n当前课件包含15页幻灯片，\n可以使用浏览器打印功能导出PDF：\n按 Ctrl+P → 另存为PDF');
+}
+
+// 初始化
+btnPrev.disabled = true;
+</script>
+
+</body>
+</html>

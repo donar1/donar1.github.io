@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课件11 - 数学魔法与参数化设计</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','Segoe UI',sans-serif;background:#0a0a1a;color:#e0e0e0;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.slide-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.slide{max-width:1100px;width:100%;max-height:90vh;display:none;flex-direction:column;gap:20px;animation:fadeIn .4s}
+.slide.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:2.2em;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+h2{font-size:1.5em;color:#f59e0b;border-left:4px solid #f59e0b;padding-left:14px;margin-bottom:6px}
+p{font-size:1.05em;line-height:1.7;color:#d4c5a0}
+.code-box{background:#2d1f00;border:1px solid #92400e;border-radius:12px;padding:16px 20px;font-family:'Consolas','Courier New',monospace;font-size:0.92em;color:#fbbf24;line-height:1.5;white-space:pre-wrap;overflow-x:auto}
+.code-box .comment{color:#92400e}
+.highlight{color:#ef4444;font-weight:bold}
+.tag{display:inline-block;background:#92400e;color:#fbbf24;padding:3px 12px;border-radius:20px;font-size:0.8em;margin:2px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.card{flex:1;min-width:200px;background:#1e1400;border:1px solid #78350f;border-radius:14px;padding:18px}
+.card h3{color:#f59e0b;font-size:1.1em;margin-bottom:8px}
+.card p{font-size:0.9em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.step-num{background:#f59e0b;color:#1e1400;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.nav-bar{background:#111133;padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:15px;border-top:1px solid #1e1b4b}
+.nav-bar button{background:#312e81;color:#c4b5fd;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.95em;transition:all .2s}
+.nav-bar button:hover{background:#4c1d95}
+.nav-bar .page-num{color:#a78bfa;font-size:0.95em;min-width:80px;text-align:center}
+.fullscreen-btn{background:#f59e0b!important;color:#1e1400!important}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th{background:#78350f;color:#fbbf24;padding:10px;text-align:left;font-size:0.9em}
+td{padding:10px;border-bottom:1px solid #2d1f00;font-size:0.9em}
+.exercise{background:#1a1000;border:2px dashed #f59e0b;border-radius:14px;padding:18px;margin-top:10px}
+.exercise h3{color:#ef4444}
+.formula{text-align:center;font-size:1.3em;color:#fbbf24;background:#1e1400;padding:12px;border-radius:12px;margin:8px 0;font-family:'Consolas',monospace}
+</style>
+</head>
+<body>
+
+<div class="slide-area">
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-slide="1">
+<h1>🧮 数学魔法与参数化设计</h1>
+<h2 style="border:none;text-align:center;color:#f59e0b">当编程遇到数学，3D模型会"活"起来</h2>
+<div style="text-align:center;font-size:1.1em;color:#d4c5a0;margin-top:10px">
+<p>课件11 · 少儿机器人工程启蒙 · AI指挥官系列</p>
+<p style="margin-top:6px;font-size:0.85em;color:#8b7355">适用年龄：10-15岁 | 时长：90分钟 | 前置：课件10</p>
+<div style="margin-top:30px">
+  <span class="tag">📐 几何</span>
+  <span class="tag">🔢 变量</span>
+  <span class="tag">🔄 循环</span>
+  <span class="tag">📏 缩放</span>
+  <span class="tag">🔄 旋转</span>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 2: 目标 -->
+<div class="slide" data-slide="2">
+<h1>🎯 本课学习目标</h1>
+<div class="row">
+  <div class="card"><h3>🔧 技能</h3><p>使用 rotate/scale 变换<br>理解参数化变量的威力<br>用数学公式生成模型</p></div>
+  <div class="card"><h3>🧠 理解</h3><p>旋转角度（度数）<br>缩放比例<br>变量=可改的数字</p></div>
+  <div class="card"><h3>✋ 产出</h3><p>参数化齿轮模型<br>螺旋楼梯<br>自定义尺寸的零件</p></div>
+</div>
+<div style="background:#1a1000;border-radius:14px;padding:20px;margin-top:16px">
+<h3 style="color:#ef4444">💡 核心问题</h3>
+<p>如果要设计10个不同大小的齿轮，你需要写10份代码吗？</p>
+<p style="color:#f59e0b;font-weight:bold">→ 不需要！学会参数化，一份代码搞定所有尺寸！</p>
+</div>
+</div>
+
+<!-- SLIDE 3: 回顾 -->
+<div class="slide" data-slide="3">
+<h1>🔄 快速回顾：上节课学的</h1>
+<div class="row">
+  <div class="card"><div class="code-box">cube(10, 5, 3)</div><p>📦 立方体</p></div>
+  <div class="card"><div class="code-box">sphere(6)</div><p>⚽ 球体</p></div>
+  <div class="card"><div class="code-box">cylinder(3, 10)</div><p>🥫 圆柱体</p></div>
+  <div class="card"><div class="code-box">translate(5, 0, 0)</div><p>📍 移动</p></div>
+  <div class="card"><div class="code-box">color(1, 0.5, 0)</div><p>🎨 颜色</p></div>
+</div>
+<p style="text-align:center;margin-top:10px;color:#f59e0b">今天学两个新武器：<span class="highlight">rotate</span> 旋转 和 <span class="highlight">scale</span> 缩放</p>
+</div>
+
+<!-- SLIDE 4: rotate -->
+<div class="slide" data-slide="4">
+<h1>🔄 旋转：rotate 命令</h1>
+<h2>让模型转起来</h2>
+<div class="code-box">// rotate(X, Y, Z) — 绕三个轴旋转
+// 单位：度（°）
+
+// 绕Y轴旋转45度
+rotate(0, 45, 0) {
+  cube(6, 2, 10)
+}
+
+// 绕X轴倾斜30度
+rotate(30, 0, 0) {
+  cube(6, 2, 10)
+}</div>
+<div style="display:flex;gap:10px;margin-top:12px;justify-content:center">
+  <div class="card" style="text-align:center"><strong style="color:#ef4444">X轴旋转</strong><br>rotate(角度, 0, 0)<br>前后翻转</div>
+  <div class="card" style="text-align:center"><strong style="color:#22c55e">Y轴旋转</strong><br>rotate(0, 角度, 0)<br>左右旋转</div>
+  <div class="card" style="text-align:center"><strong style="color:#3b82f6">Z轴旋转</strong><br>rotate(0, 0, 角度)<br>平面旋转</div>
+</div>
+</div>
+
+<!-- SLIDE 5: scale -->
+<div class="slide" data-slide="5">
+<h1>📏 缩放：scale 命令</h1>
+<h2>放大、缩小、拉伸</h2>
+<div class="code-box">// scale(X, Y, Z) — 三个方向的缩放倍数
+// 1 = 不变  2 = 两倍  0.5 = 一半
+
+// 正常球
+sphere(5)
+
+// 纵向拉长的球（像鸡蛋）
+scale(1, 2, 1) {
+  sphere(5)
+}
+
+// 压扁的球（像飞碟）
+scale(2, 0.5, 2) {
+  sphere(5)
+}</div>
+<div style="text-align:center;margin-top:12px;padding:12px;background:#1e1400;border-radius:12px">
+<p><span class="highlight">scale 不改变"形状类型"</span> — 只改变比例</p>
+<p style="font-size:0.9em;color:#8b7355">球 scale(1,2,1) 还是球，只是变长了</p>
+</div>
+</div>
+
+<!-- SLIDE 6: 旋转+缩放 -->
+<div class="slide" data-slide="6">
+<h1>🎮 rotate + scale 组合技</h1>
+<div class="grid2">
+  <div>
+    <div class="code-box">// 一个旋转的、拉长的方块
+rotate(0, 30, 0) {        // 先旋转
+  scale(1, 3, 1) {        // 再拉长
+    cube(4, 4, 4)         // 最后画形状
+  }
+}
+// 从内到外执行：
+// shape → scale → rotate</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;justify-content:center">
+    <p><span class="highlight">执行顺序：从内到外</span></p>
+    <p>1️⃣ 先画 cube(4,4,4)</p>
+    <p>2️⃣ scale(1,3,1) 纵向拉长到3倍</p>
+    <p>3️⃣ rotate(0,30,0) 绕Y轴转30度</p>
+    <p style="color:#888;margin-top:10px">就像做菜：先备料 → 再切 → 再炒</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 7: 太阳系 -->
+<div class="slide" data-slide="7">
+<h1>🪐 实战：太阳系模型</h1>
+<div class="grid2">
+  <div class="code-box">// 太阳（中心）
+color(1, 0.8, 0) {
+  sphere(5)
+}
+
+// 地球（绕太阳，距离15）
+color(0.2, 0.5, 1) {
+  translate(0, 0, 15) {
+    sphere(2)
+  }
+}
+
+// 月球（绕地球）
+color(0.7, 0.7, 0.7) {
+  translate(0, 0, 15) {
+    translate(0, 0, 4) {
+      sphere(0.6)
+    }
+  }
+}</div>
+  <div style="text-align:center">
+    <p style="font-size:3em">☀️ 🌍 🌙</p>
+    <p><span class="highlight">translate 可以嵌套</span></p>
+    <p>月球先相对地球移动<br>再跟地球一起移动</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 8: 数学公式 -->
+<div class="slide" data-slide="8">
+<h1>🧮 数学公式就是设计规则</h1>
+<h2>用数学关系控制模型尺寸</h2>
+<div class="grid2">
+  <div>
+    <div class="code-box">// 设计一个杯子
+杯口半径 = 4
+杯高 = 12
+杯壁厚度 = 0.5
+底座半径 = 杯口半径 + 2
+底座高度 = 杯高 / 6
+
+// 所有尺寸互相关联
+// 改杯口半径 → 全部自动更新！</div>
+    <p style="color:#f59e0b;text-align:center">这就是<span class="highlight">参数化设计</span></p>
+  </div>
+  <div>
+    <table>
+      <tr><th>数学关系</th><th>3D设计应用</th></tr>
+      <tr><td>加法 +</td><td>底座比杯口大2</td></tr>
+      <tr><td>除法 /</td><td>底座高=杯高/6</td></tr>
+      <tr><td>乘法 ×</td><td>行间距=物体高×2</td></tr>
+      <tr><td>π (3.14)</td><td>周长=直径×3.14</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 9: 齿轮 -->
+<div class="slide" data-slide="9">
+<h1>⚙️ 实战项目：参数化齿轮</h1>
+<h2>一份代码，做出任意尺寸的齿轮</h2>
+<div class="grid2">
+  <div class="code-box" style="font-size:0.82em">// ⚙️ 参数化齿轮
+齿数 = 8
+齿轮半径 = 5
+齿轮厚度 = 2
+齿宽 = 2
+齿高 = 1
+中心孔半径 = 齿轮半径 / 3
+
+// 主体
+color(0.7, 0.7, 0.7) {
+  cylinder(齿轮半径, 齿轮厚度)
+}
+
+// 中心孔
+translate(0, 0.1, 0) {
+  cylinder(中心孔半径, 齿轮厚度+0.5)
+}
+
+// 齿轮齿（8个均匀分布）
+// ... (用旋转+平移实现)</div>
+  <div>
+    <p><span class="highlight">改一个数字 → 整个齿轮变样</span></p>
+    <p>把 齿数=8 改成 12 → 更多齿</p>
+    <p>把 齿轮半径=5 改成 3.5 → 小齿轮</p>
+    <p style="margin-top:10px;color:#f59e0b">一个模板，无限种齿轮！</p>
+    <p style="color:#888;font-size:0.85em">真实工业设计就是这样做的</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 10: 螺旋 -->
+<div class="slide" data-slide="10">
+<h1>🌀 用旋转做螺旋楼梯</h1>
+<div class="code-box">// 螺旋楼梯 — 每一级升高+旋转
+台阶数 = 12
+台阶宽 = 4
+台阶高 = 0.5
+每级升高 = 1.5
+每级旋转 = 30   // 度
+
+// 思路：
+// 第1级: translate(0, 0.75, 0) rotate(0, 0, 0)
+// 第2级: translate(0, 2.25, 0) rotate(0, 30, 0)
+// 第3级: translate(0, 3.75, 0) rotate(0, 60, 0)
+// ...
+// Y每级+1.5, 旋转每级+30°</div>
+<div style="text-align:center;margin-top:12px">
+  <p style="color:#f59e0b">规律：第N级 → Y = N×1.5, 旋转 = N×30°</p>
+  <p style="font-size:0.9em;color:#8b7355">这就是数学中的<span class="highlight">函数关系</span>！</p>
+</div>
+</div>
+
+<!-- SLIDE 11: 阵列 -->
+<div class="slide" data-slide="11">
+<h1>🔢 环形阵列：绕一圈排布</h1>
+<h2>把同一个形状复制N份，均匀分布在圆周上</h2>
+<div class="grid2">
+  <div class="code-box">// 8个球均匀围绕中心
+数量 = 8
+半径 = 8   // 圆周半径
+
+// 第0个球：角度 = 0°
+// 第1个球：角度 = 45°
+// 第2个球：角度 = 90°
+// ...
+// 第7个球：角度 = 315°
+
+// 每个球的位置：
+// X = 半径 × cos(角度)
+// Z = 半径 × sin(角度)
+// 角度 = 360/8 × 序号</div>
+  <div style="text-align:center;padding:20px">
+    <p style="font-size:3em">🔵🟢🟡🟣</p>
+    <p><span class="highlight">三角函数 cos/sin</span></p>
+    <p>高中才学的数学<br>现在就能直观理解！</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 12: 缩放应用 -->
+<div class="slide" data-slide="12">
+<h1>📏 实战：可调尺寸的盒子</h1>
+<h2>一个模型，打印不同大小的容器</h2>
+<div class="grid2">
+  <div class="code-box">// 参数化收纳盒
+外宽 = 20
+外深 = 15
+外高 = 10
+壁厚 = 2
+底厚 = 2
+
+// 外壳
+color(0.8, 0.6, 0.4) {
+  cube(外宽, 外高, 外深)
+}
+
+// 内部挖空（稍后学difference）
+// 内腔宽 = 外宽 - 壁厚×2
+// 内腔深 = 外深 - 壁厚×2
+// 内腔高 = 外高 - 底厚</div>
+  <div>
+    <p>改 <span class="highlight">外宽</span> 就改变盒子宽度</p>
+    <p>改 <span class="highlight">壁厚</span> 影响所有内部尺寸</p>
+    <p style="margin-top:10px;color:#f59e0b">参数化设计的威力：</p>
+    <p>一份代码 → 大号/中号/小号盒子</p>
+    <p>全部自动算出！</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 13: 练习 -->
+<div class="slide" data-slide="13">
+<h1>🏆 综合挑战</h1>
+<div class="row">
+  <div class="card exercise" style="border-color:#22c55e">
+    <h3>⭐ 初级：旋转风车</h3>
+    <p>用4个长方形 + rotate 做一个风车：每个叶片绕中心旋转90°</p>
+  </div>
+  <div class="card exercise" style="border-color:#f59e0b">
+    <h3>⭐⭐ 中级：多尺寸齿轮</h3>
+    <p>做一个齿轮模板，分别生成 6齿/8齿/12齿 三个版本的STL</p>
+  </div>
+  <div class="card exercise" style="border-color:#ef4444">
+    <h3>⭐⭐⭐ 高级：可定制笔筒</h3>
+    <p>设计一个笔筒：可调的直径、高度、壁厚。分别打印"细高"和"矮胖"两个版本</p>
+  </div>
+</div>
+</div>
+
+<!-- SLIDE 14: 回顾 -->
+<div class="slide" data-slide="14">
+<h1>📚 本课回顾 & 展望</h1>
+<div class="row">
+  <div class="card"><h3>✅ 新技能</h3><p>rotate(角度) — 旋转<br>scale(倍数) — 缩放<br>嵌套变换 — 组合使用<br>参数化思维 — 变量控制</p></div>
+  <div class="card"><h3>🧠 数学连接</h3><p>坐标计算 (cos/sin)<br>等差数列 (每级+N)<br>比例关系 (A=B×2)<br>函数映射</p></div>
+  <div class="card"><h3>🔜 下一课</h3><p>布尔运算：union合并<br>difference挖洞<br>从代码到3D打印<br>完整工作流实战</p></div>
+</div>
+<div style="text-align:center;margin-top:16px;padding:16px;background:#1e1400;border-radius:14px">
+<p style="font-size:1.2em"><span class="highlight">参数化 = 一次设计，无限复用</span></p>
+<p style="color:#8b7355">这就是工程师和设计师的核心思维模式</p>
+</div>
+</div>
+
+</div>
+
+<div class="nav-bar">
+  <button onclick="prevSlide()">◀ 上一页</button>
+  <span class="page-num" id="pageNum">1 / 14</span>
+  <button onclick="nextSlide()">下一页 ▶</button>
+  <button class="fullscreen-btn" onclick="toggleFullscreen()">📺 全屏</button>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+function showSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (n + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  document.getElementById('pageNum').textContent = (currentSlide+1) + ' / ' + slides.length;
+}
+function nextSlide() { showSlide(currentSlide+1); }
+function prevSlide() { showSlide(currentSlide-1); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') {e.preventDefault();nextSlide();}
+  else if(e.key==='ArrowLeft') {e.preventDefault();prevSlide();}
+  else if(e.key==='f'||e.key==='F') {e.preventDefault();toggleFullscreen();}
+});
+</script>
+</body>
+</html>

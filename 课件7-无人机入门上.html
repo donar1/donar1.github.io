@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>无人机入门（上）— 飞行原理 + 基础操控</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#0a1628;color:#e0e0e0;overflow:hidden}
+.slides{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(0.95);transition:opacity 0.5s,transform 0.5s;pointer-events:none;padding:60px}
+.slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.slide h1{font-size:2.8em;margin-bottom:20px;background:linear-gradient(135deg,#38bdf8,#0ea5e9,#0284c7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.slide h2{font-size:2em;margin-bottom:16px;color:#38bdf8;text-align:center}
+.slide h3{font-size:1.4em;color:#0ea5e9;margin-bottom:12px}
+.slide p{font-size:1.15em;line-height:1.8;max-width:900px;text-align:center;color:#cbd5e1}
+.slide ul{font-size:1.1em;line-height:2;max-width:850px;color:#cbd5e1}
+.slide li{margin-bottom:6px}
+.slide .highlight{color:#38bdf8;font-weight:bold}
+.slide .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1000px;width:100%}
+.slide .card{background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.25);border-radius:16px;padding:28px;transition:transform 0.3s}
+.slide .card:hover{transform:translateY(-4px);border-color:rgba(14,165,233,0.5)}
+.slide .card h3{font-size:1.3em;margin-bottom:10px;color:#38bdf8}
+.slide .card p,.slide .card ul{font-size:1em;text-align:left;color:#94a3b8}
+.slide .card .icon{font-size:2.2em;margin-bottom:10px}
+.slide .step-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;width:100%}
+.slide .step{background:rgba(14,165,233,0.06);border-left:3px solid #0ea5e9;border-radius:8px;padding:18px;text-align:center}
+.slide .step-num{font-size:2em;font-weight:bold;color:#38bdf8;margin-bottom:8px}
+.slide .step p{font-size:0.95em;color:#94a3b8}
+.slide .warning-box{background:rgba(239,68,68,0.1);border:2px solid #ef4444;border-radius:12px;padding:20px 30px;max-width:800px;text-align:left;margin-top:20px}
+.slide .warning-box h3{color:#f87171;font-size:1.3em;margin-bottom:10px}
+.slide .warning-box li{color:#fca5a5;line-height:1.8}
+.slide .big-num{font-size:5em;font-weight:900;background:linear-gradient(135deg,#38bdf8,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.slide .exp-box{background:rgba(0,0,0,0.3);border:1px dashed rgba(14,165,233,0.4);border-radius:12px;padding:20px;margin:10px 0;max-width:800px;width:100%}
+.slide .exp-box h3{color:#38bdf8}
+.slide .exp-box p{text-align:left;color:#94a3b8;font-size:0.95em}
+.slide .info-box{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:16px 24px;max-width:800px;width:100%;margin-top:12px}
+.slide .info-box h3{color:#60a5fa;font-size:1.1em;margin-bottom:8px}
+.slide .info-box p{text-align:left;color:#94a3b8;font-size:0.95em}
+.page-indicator{position:fixed;bottom:20px;right:30px;color:#38bdf8;font-size:0.9em;z-index:100;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:20px}
+.nav-hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#64748b;font-size:0.85em;z-index:100}
+.controls{position:fixed;top:15px;right:20px;z-index:100;display:flex;gap:8px}
+.controls button{background:rgba(14,165,233,0.15);border:1px solid rgba(14,165,233,0.3);color:#38bdf8;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
+.controls button:hover{background:rgba(14,165,233,0.3)}
+.bg-glow{position:fixed;top:50%;left:50%;width:600px;height:600px;background:radial-gradient(circle,rgba(14,165,233,0.08) 0%,transparent 70%);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<div class="controls">
+  <button onclick="exportPDF()">导出PDF</button>
+  <button onclick="toggleFullscreen()">全屏</button>
+</div>
+
+<div class="slides" id="slides">
+
+<!-- 1. 封面 -->
+<div class="slide active">
+  <div class="big-num" style="font-size:4em;margin-bottom:8px">✈️🚁</div>
+  <h1>无人机入门（上）</h1>
+  <p style="font-size:1.5em;color:#38bdf8;margin-top:10px">飞行原理 + 基础操控</p>
+  <p style="color:#64748b;margin-top:20px">少儿机器人工程启蒙 · 模块五 · 第29-30周</p>
+  <p style="color:#475569;margin-top:6px">适用年龄 6-16 岁 | 微型教学无人机 · 室内安全飞行</p>
+</div>
+
+<!-- 2. 课程目标 -->
+<div class="slide">
+  <h2>这两周我们要做什么？</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">🪽</div>
+      <h3>理解飞行原理</h3>
+      <ul>
+        <li>飞机为什么能飞？</li>
+        <li>升力 vs 重力 vs 推力 vs 阻力</li>
+        <li>四旋翼无人机的结构秘密</li>
+        <li>纸飞机实验验证升力</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🎮</div>
+      <h3>掌握基础操控</h3>
+      <ul>
+        <li>起飞、降落、悬停</li>
+        <li>前后左右方向控制</li>
+        <li>模拟器飞行练习</li>
+        <li>真机穿越障碍物挑战</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>牢记安全规范</h3>
+      <ul>
+        <li>飞行前检查清单</li>
+        <li>禁飞区与飞行规则</li>
+        <li>应急停机操作</li>
+        <li>电池安全使用</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">🔧</div>
+      <h3>认识无人机结构</h3>
+      <ul>
+        <li>拆解一台教学无人机</li>
+        <li>识别飞控/电机/电调/电池</li>
+        <li>螺旋桨的正反桨区别</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 为什么能飞 -->
+<div class="slide">
+  <h2>飞机为什么能飞？🪽</h2>
+  <p>四个力的大较量——<span class="highlight">升力、重力、推力、阻力</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⬆️</div>
+      <h3>升力 Lift</h3>
+      <p>机翼的特殊形状让上方空气流速快、下方慢→上方气压小、下方大→把飞机"托"起来。</p>
+      <p style="color:#38bdf8;margin-top:8px">伯努利原理：流速快=压强小</p>
+    </div>
+    <div class="card">
+      <div class="icon">⬇️</div>
+      <h3>重力 Weight</h3>
+      <p>地球把飞机往下拉的力。升力 > 重力 → 飞机上升；升力 = 重力 → 悬停；升力 < 重力 → 下降。</p>
+    </div>
+    <div class="card">
+      <div class="icon">➡️</div>
+      <h3>推力 Thrust</h3>
+      <p>发动机/螺旋桨向后推空气，反作用力把飞机往前推。推力 > 阻力 → 加速；推力 = 阻力 → 匀速。</p>
+    </div>
+    <div class="card">
+      <div class="icon">⬅️</div>
+      <h3>阻力 Drag</h3>
+      <p>空气阻碍飞机前进的力。飞机越快，阻力越大。流线型设计就是为了减少阻力。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 纸飞机实验 -->
+<div class="slide">
+  <h2>实验一：纸飞机验证升力 ✈️</h2>
+  <p>不用公式，用<span class="highlight">自己的双手</span>感受升力</p>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>折一架标准纸飞机<br>（尖头、宽翼）</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>折一架"方形翅膀"<br>纸飞机做对比</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>以同样的力度<br>投掷两架飞机</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <p>标准纸飞机飞得更远！<br>它的机翼形状产生了升力</p>
+    </div>
+  </div>
+  <div class="exp-box" style="margin-top:16px">
+    <h3>🔍 感受到了吗？</h3>
+    <p>拿一张A4纸，短边靠在下巴下面，对着纸的上表面吹气——纸会 <span class="highlight">飘起来</span>！这就是伯努利原理：上方空气流动快、压强变小，下方的大气压把纸托起来了。</p>
+  </div>
+</div>
+
+<!-- 5. 四旋翼结构 -->
+<div class="slide">
+  <h2>四旋翼无人机的秘密 🚁</h2>
+  <p>四个螺旋桨如何让无人机<span class="highlight">前后左右上下</span>随便飞？</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>对角同向旋转</h3>
+      <p>1号+3号桨顺时针转<br>2号+4号桨逆时针转</p>
+      <p style="color:#38bdf8;margin-top:8px">抵消自旋，保持稳定</p>
+    </div>
+    <div class="card">
+      <div class="icon">⬆️⬇️</div>
+      <h3>上下：四个桨同加速</h3>
+      <p>四个桨同时加速→升力>重力→上升<br>四个桨同时减速→升力<重力→下降</p>
+    </div>
+    <div class="card">
+      <div class="icon">↔️</div>
+      <h3>前后左右：差速倾斜</h3>
+      <p>后面两个加速→机头前倾→前进<br>右边两个加速→左倾→左飞</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>旋转：对角差速</h3>
+      <p>1+3加速、2+4减速→顺时针转<br>反过来→逆时针转</p>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 无人机内部 -->
+<div class="slide">
+  <h2>🔧 拆开一台无人机看看</h2>
+  <p>里面到底有什么？<span class="highlight">四大核心部件</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🧠</div>
+      <h3>飞控 FC</h3>
+      <p>无人机的"大脑"。<br>包含陀螺仪+加速度计+气压计。<br>每秒计算几百次，自动调节每个电机的转速来保持平衡。</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>电调 ESC</h3>
+      <p>电机调速器。<br>接收飞控指令，精确控制每个电机的转速。每个电机配一个电调。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔋</div>
+      <h3>电池</h3>
+      <p>通常是锂聚合物电池(LiPo)。<br>3.7V单节，多节串联。<br>续航一般5-15分钟。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔩</div>
+      <h3>电机+螺旋桨</h3>
+      <p>无刷电机→高效、耐用。<br>正桨(CW)和反桨(CCW)各两个。<br>安装方向绝不能搞错！</p>
+    </div>
+  </div>
+</div>
+
+<!-- 7. 操控基础 -->
+<div class="slide">
+  <h2>🎮 遥控器怎么用？</h2>
+  <p>四个基本操作——<span class="highlight">油门、俯仰、横滚、偏航</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⬆️</div>
+      <h3>油门 Throttle</h3>
+      <p>左杆上下推<br>控制上升/下降/悬停</p>
+      <p style="color:#38bdf8">油门越大→升力越大</p>
+    </div>
+    <div class="card">
+      <div class="icon">↕️</div>
+      <h3>俯仰 Pitch</h3>
+      <p>右杆上下推<br>控制前进/后退</p>
+      <p style="color:#38bdf8">前推→低头→前进</p>
+    </div>
+    <div class="card">
+      <div class="icon">↔️</div>
+      <h3>横滚 Roll</h3>
+      <p>右杆左右推<br>控制左飞/右飞</p>
+      <p style="color:#38bdf8">右推→右倾→右飞</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>偏航 Yaw</h3>
+      <p>左杆左右推<br>控制机头左右转</p>
+      <p style="color:#38bdf8">左推→逆时针转</p>
+    </div>
+  </div>
+</div>
+
+<!-- 8. 模拟器练习 -->
+<div class="slide">
+  <h2>先练模拟器！🖥️</h2>
+  <p>真机炸一次修几百块——<span class="highlight">模拟器炸一百次免费</span></p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>推荐模拟器</h3>
+      <ul>
+        <li>DRL Simulator（免费）</li>
+        <li>Liftoff（Steam付费）</li>
+        <li>凤凰模拟器（中文）</li>
+      </ul>
+      <p style="color:#38bdf8;margin-top:8px">用USB线连接遥控器即可</p>
+    </div>
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>模拟器训练关卡</h3>
+      <ul>
+        <li>悬停30秒（最难！）</li>
+        <li>正方形航线</li>
+        <li>8字飞行</li>
+        <li>穿越圆环</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 9. 真机飞行 -->
+<div class="slide">
+  <h2>真机飞行三步骤 🚁</h2>
+  <div class="step-grid" style="margin-top:20px">
+    <div class="step">
+      <div class="step-num">1</div>
+      <p><span class="highlight">起飞</span><br>缓慢推油门<br>离地30cm悬停</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p><span class="highlight">练习</span><br>原地转圈→前后左右<br>→正方形航线</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p><span class="highlight">降落</span><br>缓慢收油门<br>平稳落地</p>
+    </div>
+    <div class="step">
+      <div class="step-num">🏆</div>
+      <p><span class="highlight">挑战</span><br>穿越障碍物<br>定点着陆</p>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:16px">
+    <h3>💡 新手最佳练习法</h3>
+    <p>先在地面画一个1m×1m的方框，练习在方框内悬停30秒不飘出去。这是所有飞行动作的基础——<span class="highlight">悬停稳了，后面都会了</span>。</p>
+  </div>
+</div>
+
+<!-- 10. 安全规范 -->
+<div class="slide">
+  <h2>🛡️ 无人机飞行安全守则</h2>
+  <div class="warning-box" style="margin-top:10px">
+    <h3>起飞前检查清单（必须逐条完成！）</h3>
+    <ul>
+      <li><span class="highlight">✅ 电池满电？</span>电压不低于3.7V/节</li>
+      <li><span class="highlight">✅ 螺旋桨紧固？</span>用手轻拧确认无松动</li>
+      <li><span class="highlight">✅ 螺旋桨方向正确？</span>正桨CW / 反桨CCW不能错</li>
+      <li><span class="highlight">✅ 周围3米无人？</span>特别是没有小朋友突然跑过来</li>
+      <li><span class="highlight">✅ GPS信号良好？</span>（室外飞行）</li>
+      <li><span class="highlight">✅ 紧急停机操作熟练？</span>油门最低+解锁键</li>
+    </ul>
+  </div>
+  <div class="info-box" style="margin-top:12px">
+    <h3>📋 飞行中禁止</h3>
+    <p>❌ 禁飞人群上方 · ❌ 禁飞超过视线范围 · ❌ 禁止在机场/高铁站附近飞行 · ❌ 电池低压报警不停 · ❌ 室内禁飞超过1.5米高(教学无人机)</p>
+  </div>
+</div>
+
+<!-- 11. 电池安全 -->
+<div class="slide">
+  <h2>🔋 锂电池安全——特别重要！</h2>
+  <div class="warning-box" style="margin-top:10px">
+    <h3>LiPo电池危险操作（严禁！）</h3>
+    <ul>
+      <li><span class="highlight">❌ 过充：</span>单节超过4.2V（会鼓包、起火！）</li>
+      <li><span class="highlight">❌ 过放：</span>单节低于3.0V（永久损坏，可能短路）</li>
+      <li><span class="highlight">❌ 刺破/挤压：</span>立即起火，水浇不灭！</li>
+      <li><span class="highlight">❌ 充电时无人看管</span></li>
+      <li><span class="highlight">❌ 电池鼓包继续使用</span></li>
+    </ul>
+  </div>
+  <div class="info-box" style="margin-top:12px">
+    <h3>✅ 正确做法</h3>
+    <p>使用专用平衡充电器 · 充电放在防火袋内 · 存放电压3.8V/节 · 长期不用每月检查一次电压 · 鼓包电池放盐水放电后专门回收</p>
+  </div>
+</div>
+
+<!-- 12. 联动 -->
+<div class="slide">
+  <h2>🔄 联动：所有知识在这里汇合</h2>
+  <p>无人机 = <span class="highlight">你之前学过的所有东西</span> 的集大成</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>物理实验</h3>
+      <p>电机=电磁力→旋转<br>电池=化学能→电能<br>升力=流体力学</p>
+    </div>
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h3>AI + 编程</h3>
+      <p>飞控=实时计算的程序<br>WorkBuddy可以写飞控代码<br>无人机=飞在空中的机器人</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔧</div>
+      <h3>机械结构</h3>
+      <p>机架=受力结构<br>螺旋桨=空气动力学<br>电机=精密机械</p>
+    </div>
+    <div class="card">
+      <div class="icon">📐</div>
+      <h3>3D建模</h3>
+      <p>可以自己设计机架<br>3D打印定制零件<br>从数字模型到实物</p>
+    </div>
+  </div>
+</div>
+
+<!-- 13. 总结 -->
+<div class="slide">
+  <h2>🎯 这两周你学到了什么</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>理论知识</h3>
+      <ul>
+        <li>四力平衡（升力/重力/推力/阻力）</li>
+        <li>伯努利原理</li>
+        <li>四旋翼差速控制原理</li>
+        <li>飞控/电调/电机/电池四大部件</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>动手技能</h3>
+      <ul>
+        <li>模拟器悬停+航线训练</li>
+        <li>真机起飞/悬停/降落</li>
+        <li>飞行前安全检查</li>
+        <li>锂电池安全使用</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 14. 下节预告 -->
+<div class="slide">
+  <div class="big-num" style="font-size:3em">💻</div>
+  <h2>下节预告：编队编程+航拍！</h2>
+  <p style="font-size:1.3em;color:#38bdf8;margin-top:10px">无人机入门（下）</p>
+  <div class="card-grid" style="margin-top:16px">
+    <div class="card">
+      <div class="icon">🧑‍💻</div>
+      <h3>编队编程</h3>
+      <p>写代码让无人机自动飞行<br>画正方形、三角形、圆形<br>双机编队飞行！</p>
+    </div>
+    <div class="card">
+      <div class="icon">📸</div>
+      <h3>航拍创作</h3>
+      <p>上帝视角看校园<br>学习航拍构图<br>剪辑自己的航拍视频</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="page-indicator" id="pageInd">1 / 14</div>
+<div class="nav-hint">← → 翻页 | F 全屏 | 点击底部导出</div>
+
+<script>
+let current=0;
+const slides=document.querySelectorAll('.slide');
+const indicator=document.getElementById('pageInd');
+function show(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  slides[i].classList.add('active');
+  indicator.textContent=(i+1)+' / '+slides.length;
+  current=i;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();if(current<slides.length-1)show(current+1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(current>0)show(current-1)}
+  if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFullscreen()}
+});
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  let dx=e.changedTouches[0].clientX-touchStartX;
+  if(dx<-50&&current<slides.length-1)show(current+1);
+  if(dx>50&&current>0)show(current-1);
+});
+function toggleFullscreen(){
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen()}else{document.exitFullscreen()}
+}
+function exportPDF(){window.print()}
+</script>
+</body>
+</html>
